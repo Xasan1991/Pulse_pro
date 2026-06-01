@@ -1,0 +1,3205 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>PuLse CRM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07080f;--c1:#0d0f1a;--c2:#111525;--c3:#161c2e;--c4:#1d2640;--c5:#263050;
+  --tx:#eef2ff;--t1:#a8b8e8;--t2:#5a6a98;--t3:#2e3a5a;
+  --b1:#4f6ef7;--b2:#3a56e8;--bl:#6b85ff;
+  --g1:#00e5a0;--g2:#00c880;
+  --r1:#ff4466;--r2:#e02244;
+  --y1:#ffb822;--y2:#e09800;
+  --p1:#a855f7;--p2:#8b33f0;
+  --c:#22d3ee;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;font-size:14px}
+#root{position:fixed;inset:0;max-width:430px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+/* ── TYPOGRAPHY ── */
+.h1{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.h2{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.h3{font-size:15px;font-weight:700}
+.body{font-size:13px;line-height:1.5}
+.small{font-size:11px}
+.xs{font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+
+/* ── LAYOUT ── */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pad{padding:0 16px}
+.gap-s{gap:6px}
+.gap-m{gap:10px}
+.gap-l{gap:14px}
+.flex{display:flex;align-items:center}
+.flex-col{display:flex;flex-direction:column}
+.flex-1{flex:1}
+.between{justify-content:space-between}
+
+/* ── COLORS ── */
+.text-dim{color:var(--t1)}
+.text-faint{color:var(--t2)}
+.text-blue{color:var(--bl)}
+.text-green{color:var(--g1)}
+.text-red{color:var(--r1)}
+.text-yellow{color:var(--y1)}
+.text-purple{color:var(--p1)}
+
+/* ── TOPBAR ── */
+.topbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--c1);border-bottom:1px solid var(--c3);flex-shrink:0;position:relative;z-index:10}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-right{display:flex;align-items:center;gap:8px}
+.tb-time{font-size:13px;font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums}
+.tb-user{font-size:13px;font-weight:600}
+.tb-dot{width:7px;height:7px;border-radius:50%;background:var(--g1);box-shadow:0 0 6px var(--g1)}
+.logout{padding:5px 11px;border-radius:8px;background:rgba(255,68,102,.1);border:1px solid rgba(255,68,102,.2);color:var(--r1);font-size:11px;font-weight:700;cursor:pointer;transition:.15s}
+.logout:active{opacity:.7}
+
+/* ── BOTTOM NAV ── */
+.bnav{display:flex;background:var(--c1);border-top:1px solid var(--c3);padding:4px 0 8px;flex-shrink:0}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;cursor:pointer;border-radius:10px;margin:0 2px;transition:.15s}
+.bni:active{background:var(--c3)}
+.bni.on{background:rgba(79,110,247,.1)}
+.bni-ico{font-size:19px;line-height:1.2}
+.bni-lbl{font-size:9px;font-weight:700;color:var(--t2);letter-spacing:.2px}
+.bni.on .bni-lbl{color:var(--bl)}
+
+/* ── SECTION TITLE ── */
+.sec-title{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px}
+
+/* ── CARDS ── */
+.card{background:var(--c1);border:1px solid var(--c3);border-radius:14px;padding:14px;margin-bottom:10px}
+.card:last-child{margin-bottom:0}
+.card-sm{background:var(--c2);border:1px solid var(--c3);border-radius:12px;padding:11px}
+
+/* ── STATS ── */
+.stat-grid{display:grid;gap:8px;padding:0 16px 12px}
+.g2{grid-template-columns:1fr 1fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+.stat{background:var(--c1);border:1px solid var(--c3);border-radius:12px;padding:12px;text-align:center}
+.stat-v{font-size:20px;font-weight:800;line-height:1.1;margin-bottom:3px}
+.stat-l{font-size:9px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--t2)}
+
+/* ── HERO ── */
+.hero{border-radius:16px;padding:16px;margin:0 16px 12px;position:relative;overflow:hidden}
+.hero:before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.05)}
+.hero:after{content:'';position:absolute;bottom:-20px;left:20px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.03)}
+.hero-blue{background:linear-gradient(135deg,#0c1f6e 0%,#1a3cc8 60%,#0e4a80 100%)}
+.hero-red{background:linear-gradient(135deg,#4a0820 0%,#c41635 60%,#8b0f2a 100%)}
+.hero-green{background:linear-gradient(135deg,#004d35 0%,#008a5e 60%,#005a4a 100%)}
+.hero-purple{background:linear-gradient(135deg,#2d0a6e 0%,#6a1fc8 60%,#3d0a8b 100%)}
+.hero-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:6px;position:relative}
+.hero-val{font-size:30px;font-weight:900;color:#fff;letter-spacing:-1px;line-height:1;position:relative;margin-bottom:3px}
+.hero-sub{font-size:11px;color:rgba(255,255,255,.4);position:relative}
+.hero-row{display:flex;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);position:relative}
+.hc{flex:1;text-align:center}
+.hc+.hc{border-left:1px solid rgba(255,255,255,.08)}
+.hcv{font-size:15px;font-weight:800;color:#fff;line-height:1}
+.hcl{font-size:9px;color:rgba(255,255,255,.35);margin-top:3px;letter-spacing:.3px;text-transform:uppercase}
+
+/* ── PILLS / BADGES ── */
+.pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;line-height:1;white-space:nowrap}
+.pill-green{background:rgba(0,229,160,.12);color:var(--g1)}
+.pill-red{background:rgba(255,68,102,.12);color:var(--r1)}
+.pill-yellow{background:rgba(255,184,34,.12);color:var(--y1)}
+.pill-blue{background:rgba(79,110,247,.15);color:var(--bl)}
+.pill-purple{background:rgba(168,85,247,.12);color:var(--p1)}
+.pill-cyan{background:rgba(34,211,238,.1);color:var(--c)}
+.pill-gray{background:var(--c3);color:var(--t1)}
+.dot-green{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g1);box-shadow:0 0 5px var(--g1)}
+.dot-yellow{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--y1)}
+.dot-red{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--r1)}
+
+/* ── BUTTONS ── */
+.btn{padding:13px 16px;border-radius:12px;border:none;font-size:14px;font-weight:700;cursor:pointer;display:block;width:100%;text-align:center;letter-spacing:.2px;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;box-shadow:0 4px 16px rgba(79,110,247,.3)}
+.btn-success{background:linear-gradient(135deg,#00b87a,#008a5c);color:#fff;box-shadow:0 4px 16px rgba(0,184,122,.25)}
+.btn-ghost{background:var(--c2);color:var(--t1);border:1px solid var(--c4)}
+.btn-danger{background:rgba(255,68,102,.1);color:var(--r1);border:1px solid rgba(255,68,102,.2)}
+.btn-warn{background:rgba(255,184,34,.1);color:var(--y1);border:1px solid rgba(255,184,34,.2)}
+.btn-sm{padding:7px 12px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:.15s}
+.btn-sm:active{transform:scale(.95)}
+.bs-blue{background:rgba(79,110,247,.15);color:var(--bl)}
+.bs-green{background:rgba(0,229,160,.1);color:var(--g1)}
+.bs-red{background:rgba(255,68,102,.1);color:var(--r1)}
+.bs-yellow{background:rgba(255,184,34,.1);color:var(--y1)}
+.bs-purple{background:rgba(168,85,247,.1);color:var(--p1)}
+.bs-cyan{background:rgba(34,211,238,.08);color:var(--c)}
+.bs-gray{background:var(--c3);color:var(--t1)}
+
+/* ── INPUTS ── */
+.inp-wrap{margin-bottom:12px}
+.inp-label{display:block;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--t2);margin-bottom:5px}
+.inp{width:100%;background:var(--c2);border:1.5px solid var(--c4);color:var(--tx);padding:12px 14px;border-radius:11px;font-size:15px;outline:none;font-family:inherit;transition:.2s;display:block}
+.inp:focus{border-color:var(--b1);background:var(--c3)}
+.inp::placeholder{color:var(--t3)}
+select.inp{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235a6a98'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+textarea.inp{resize:none;line-height:1.5}
+.search-box{display:flex;align-items:center;gap:8px;margin:0 16px 10px;background:var(--c1);border:1.5px solid var(--c3);border-radius:12px;padding:9px 13px;transition:.2s}
+.search-box:focus-within{border-color:var(--b1)}
+.search-box input{flex:1;background:none;border:none;color:var(--tx);font-size:14px;outline:none;font-family:inherit}
+.search-box input::placeholder{color:var(--t3)}
+.search-ico{color:var(--t2);flex-shrink:0;font-size:15px}
+
+/* ── FILTER ROW ── */
+.filter-row{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.filter-row::-webkit-scrollbar{display:none}
+.fp{padding:7px 14px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--c4);background:var(--c1);color:var(--t2);transition:.15s;white-space:nowrap;flex-shrink:0}
+.fp.on{background:rgba(79,110,247,.15);border-color:rgba(79,110,247,.35);color:var(--bl)}
+
+/* ── PROGRESS BAR ── */
+.pbar{height:5px;background:var(--c3);border-radius:5px;overflow:hidden;margin:6px 0}
+.pbar-f{height:5px;border-radius:5px;transition:width .5s}
+
+/* ══════════════════════════════
+   ── CRM KANBAN ──
+══════════════════════════════ */
+.kanban-wrap{overflow-x:auto;padding:0 16px 16px;flex:1;scrollbar-width:none;display:flex;flex-direction:column}
+.kanban-wrap::-webkit-scrollbar{display:none}
+.kanban{display:flex;gap:10px;height:100%;align-items:flex-start;min-height:0}
+.kancol{width:210px;flex-shrink:0;display:flex;flex-direction:column;max-height:calc(100vh - 200px)}
+.kancol-hdr{display:flex;align-items:center;gap:7px;padding:8px 2px 10px;flex-shrink:0}
+.kancol-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.kancol-name{font-size:12px;font-weight:700;flex:1}
+.kancol-cnt{background:var(--c3);color:var(--t1);padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700}
+.kancol-sum{font-size:10px;font-weight:700;margin-left:2px}
+.kancol-body{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:7px;scrollbar-width:none;padding-bottom:4px}
+.kancol-body::-webkit-scrollbar{display:none}
+.kan-card{background:var(--c1);border:1px solid var(--c3);border-radius:12px;padding:12px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.kan-card:active{transform:scale(.97);background:var(--c2)}
+.kan-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.kc-name{font-size:12px;font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-co{font-size:10px;color:var(--t2);margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-sum{font-size:13px;font-weight:800;margin-bottom:6px}
+.kc-foot{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.kan-add{width:100%;padding:9px;border-radius:10px;border:1px dashed var(--c4);background:transparent;color:var(--t2);font-size:11px;cursor:pointer;transition:.15s;margin-top:2px}
+.kan-add:hover{border-color:var(--b1);color:var(--bl);background:rgba(79,110,247,.05)}
+
+/* ── DEBTOR LIST ── */
+.dcard{background:var(--c1);border:1px solid var(--c3);border-radius:14px;margin-bottom:8px;overflow:hidden;transition:border-color .2s}
+.dcard.open{border-color:rgba(79,110,247,.4)}
+.dcard-head{display:flex;align-items:flex-start;gap:11px;padding:13px;cursor:pointer}
+.dcard-head:active{background:var(--c2)}
+.dcard-av{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;margin-top:1px}
+.dcard-info{flex:1;min-width:0}
+.dcard-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard-phone{font-size:11px;color:var(--t2);margin-top:1px}
+.dcard-tags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;align-items:center}
+.dcard-right{text-align:right;flex-shrink:0}
+.dcard-debt{font-size:15px;font-weight:900;color:var(--r1)}
+.dcard-paid{font-size:11px;color:var(--g1);margin-top:2px}
+.dcard-body{display:none;border-top:1px solid var(--c3)}
+.dcard-body.show{display:block}
+.dcard-acts{display:flex;gap:6px;flex-wrap:wrap;padding:10px 13px 8px}
+.dcard-sched{padding:0 13px 13px}
+.dcard-notes{margin:0 13px 13px;background:var(--c2);border-radius:10px;padding:8px 10px;border:1px solid var(--c3)}
+.note-row{font-size:11px;color:var(--t1);padding:4px 0;border-bottom:1px solid var(--c3);display:flex;gap:7px;align-items:flex-start;line-height:1.4}
+.note-row:last-child{border:none;padding-bottom:0}
+
+/* ── SCHEDULE TABLE ── */
+.sched-info{background:var(--c2);border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid var(--c3)}
+.sched-table{border-radius:11px;overflow:hidden;border:1px solid var(--c3)}
+.sched-th{display:grid;grid-template-columns:30px 1fr 90px 88px;padding:8px 12px;background:var(--c3);font-size:9px;font-weight:700;color:var(--t2);letter-spacing:.5px;text-transform:uppercase}
+.sched-tr{display:grid;grid-template-columns:30px 1fr 90px 88px;padding:11px 12px;border-top:1px solid var(--c3);align-items:center}
+.sched-num{width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800}
+.sn-done{background:rgba(0,229,160,.15);color:var(--g1)}
+.sn-late{background:rgba(255,184,34,.15);color:var(--y1)}
+.sn-today{background:rgba(255,68,102,.15);color:var(--r1)}
+.sn-next{background:var(--c3);color:var(--t2)}
+.sched-date{font-size:12px;font-weight:600}
+.sched-amt{font-size:12px;font-weight:700;text-align:right}
+.sched-action{text-align:right}
+.pay-now-btn{padding:5px 10px;border-radius:8px;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.2);color:var(--g1);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s}
+.pay-now-btn:active{transform:scale(.93)}
+
+/* ── TIMER ── */
+.timer-box{background:var(--c1);border:1px solid var(--c3);border-radius:18px;padding:18px;margin:0 16px 12px;text-align:center}
+.timer-status{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.timer-display{font-size:46px;font-weight:900;letter-spacing:-2.5px;line-height:1;margin:4px 0;font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.timer-hint{font-size:11px;color:var(--t2);margin-bottom:14px}
+.timer-btns{display:flex;gap:8px}
+
+/* ── KPI RING ── */
+.kpi-wrap{display:flex;flex-direction:column;align-items:center;padding:20px 0 10px}
+.kpi-ring{position:relative;width:130px;height:130px}
+.kpi-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.kpi-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.kpi-pct{font-size:28px;font-weight:900;letter-spacing:-1px}
+.kpi-sub{font-size:10px;color:var(--t2);margin-top:1px}
+.kpi-row{margin-bottom:12px}
+.kpi-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.kpi-lbl{font-size:12px;color:var(--t1)}
+.kpi-val{font-size:12px;font-weight:700}
+
+/* ── EMP CARD (mgr) ── */
+.emp-card{background:var(--c1);border:1px solid var(--c3);border-radius:14px;padding:14px;margin-bottom:10px}
+.emp-top{display:flex;align-items:center;gap:11px}
+.emp-av{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;flex-shrink:0}
+.emp-name{font-size:14px;font-weight:700;margin-bottom:2px}
+.emp-pos{font-size:11px;color:var(--t2)}
+.emp-kpi{font-size:20px;font-weight:900;text-align:right}
+.emp-kpi-lbl{font-size:9px;color:var(--t2);text-align:right}
+.emp-stats{display:flex;gap:8px;margin-top:10px}
+.emp-stat{flex:1;background:var(--c2);border-radius:9px;padding:8px;text-align:center}
+.es-v{font-size:16px;font-weight:800;line-height:1}
+.es-l{font-size:9px;color:var(--t2);margin-top:3px;text-transform:uppercase;letter-spacing:.3px}
+.emp-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--c3)}
+
+/* ── ALERT ── */
+.alert{border-radius:12px;padding:11px 13px;display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.al-warn{background:rgba(255,184,34,.07);border:1px solid rgba(255,184,34,.18)}
+.al-danger{background:rgba(255,68,102,.07);border:1px solid rgba(255,68,102,.18)}
+.al-info{background:rgba(79,110,247,.07);border:1px solid rgba(79,110,247,.18)}
+.al-success{background:rgba(0,229,160,.05);border:1px solid rgba(0,229,160,.15)}
+.al-ico{font-size:17px;flex-shrink:0;margin-top:1px}
+.al-title{font-size:13px;font-weight:700;margin-bottom:2px}
+.al-text{font-size:11px;color:var(--t1);line-height:1.4}
+
+/* ── STREAK ── */
+.streak{background:linear-gradient(135deg,#3d1900,#b85500 55%,#8b3500);border-radius:14px;padding:13px 16px;margin:0 16px 12px;display:flex;align-items:center;gap:12px}
+.streak-fire{font-size:32px;flex-shrink:0}
+.streak-num{font-size:26px;font-weight:900;color:#fff;line-height:1}
+.streak-lbl{font-size:11px;color:rgba(255,255,255,.55);margin-top:2px}
+
+/* ── MINI LEADERBOARD ── */
+.mlb{background:var(--c1);border:1px solid var(--c3);border-radius:14px;padding:12px 14px;margin:0 16px 12px}
+.mlb-title{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px}
+.mlb-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--c3)}
+.mlb-row:last-child{border:none;padding-bottom:0}
+.mlb-me{background:rgba(79,110,247,.08);border-radius:8px;margin:-5px -8px;padding:5px 8px}
+.mlb-medal{font-size:15px;width:22px;text-align:center}
+.mlb-name{flex:1;font-size:12px;font-weight:600}
+.mlb-val{font-size:13px;font-weight:800}
+.mlb-ahead{font-size:12px;color:var(--y1);font-weight:600;text-align:center;padding-top:8px}
+
+/* ── TASKS ── */
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--c1);border:1px solid var(--c3);border-radius:12px;margin-bottom:7px;cursor:pointer;transition:.15s}
+.task-item:active{background:var(--c2)}
+.task-check{width:22px;height:22px;border-radius:7px;border:2px solid var(--c4);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:.2s}
+.task-item.done .task-check{background:var(--g1);border-color:var(--g1);color:#000;font-size:11px}
+.task-item.done .task-text{text-decoration:line-through;color:var(--t2)}
+.task-text{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:4px}
+.task-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+
+/* ── OVERLAY / MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.sheet{background:var(--c1);border-radius:22px 22px 0 0;padding:20px;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:44px;border-top:1px solid var(--c3)}
+.sheet-handle{width:36px;height:4px;background:var(--c4);border-radius:2px;margin:0 auto 18px}
+.sheet-title{font-size:18px;font-weight:800;letter-spacing:-.3px;margin-bottom:16px}
+.sheet-sub{font-size:12px;color:var(--t2);margin-top:-10px;margin-bottom:14px}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cdot{width:32px;height:32px;border-radius:10px;cursor:pointer;transition:.15s}
+.cdot.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--b1)}
+.cdot:active{transform:scale(.88)}
+
+/* ── LOGIN ── */
+#screen-login{justify-content:flex-end;background:var(--bg)}
+.login-bg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.login-glow{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(79,110,247,.15) 0%,transparent 70%);pointer-events:none}
+.logo-box{width:70px;height:70px;border-radius:22px;background:linear-gradient(135deg,var(--b1),var(--b2));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#fff;margin-bottom:13px;box-shadow:0 0 40px rgba(79,110,247,.35);position:relative}
+.app-name{font-size:34px;font-weight:900;letter-spacing:-1.5px;background:linear-gradient(135deg,var(--bl),var(--c));-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative}
+.app-slogan{font-size:12px;color:var(--t2);margin-top:4px;letter-spacing:.3px;position:relative}
+.login-sheet{background:var(--c1);border-radius:22px 22px 0 0;padding:22px 20px 44px;border-top:1px solid var(--c3);width:100%}
+.ucard{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:var(--c2);border:1px solid var(--c3);margin-bottom:8px;cursor:pointer;transition:.15s}
+.ucard:active{transform:scale(.98);background:var(--c3)}
+.uav{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0}
+.uname{font-size:14px;font-weight:700;margin-bottom:2px}
+.urole{font-size:11px;color:var(--t2)}
+
+/* ── PAY INFO BOX ── */
+.pay-box{background:var(--c2);border:1px solid var(--c3);border-radius:12px;padding:14px;margin-bottom:14px}
+.pay-total-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.pay-total{font-size:24px;font-weight:900;color:var(--r1)}
+.pay-remain{font-size:12px;color:var(--t2);margin-top:6px}
+.pay-remain b{color:var(--y1)}
+
+/* ── TOAST ── */
+#toast{position:fixed;top:62px;left:50%;transform:translateX(-50%) scale(.88);opacity:0;background:rgba(13,15,26,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--c3);border-radius:13px;padding:10px 18px;font-size:13px;font-weight:600;z-index:9999;pointer-events:none;transition:all .25s cubic-bezier(.34,1.56,.64,1);max-width:300px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+
+/* SCROLLBAR GLOBAL */
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--c4);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="root">
+
+<!-- ════════ LOGIN ════════ -->
+<div class="screen active" id="screen-login">
+  <div class="login-bg">
+    <div class="login-glow"></div>
+    <div style="position:relative;text-align:center">
+      <div class="logo-box">PL</div>
+      <div class="app-name">PuLse Pro</div>
+      <div class="app-slogan">Korporativ Boshqaruv Tizimi</div>
+    </div>
+  </div>
+  <div class="login-sheet">
+    <div style="font-size:20px;font-weight:800;margin-bottom:3px">Kirish</div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:16px">Tizimga kirish uchun ma'lumotlarni kiriting</div>
+
+    <!-- LOGIN — dropdown -->
+    <div style="margin-bottom:12px;position:relative">
+      <label class="inp-label">Login (ismingiz)</label>
+      <div id="login-field" style="display:flex;align-items:center;background:var(--c2);border:1.5px solid var(--c4);border-radius:11px;padding:12px 14px;cursor:pointer;transition:.2s" onclick="toggleDropdown()">
+        <div style="flex:1">
+          <div id="login-sel-name" style="font-size:15px;color:var(--t3)">Ismingizni tanlang...</div>
+        </div>
+        <div id="login-sel-av" style="display:none;width:28px;height:28px;border-radius:8px;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0"></div>
+        <span id="dd-arrow" style="color:var(--t2);font-size:12px;transition:transform .2s">▼</span>
+      </div>
+      <!-- DROPDOWN LIST -->
+      <div id="login-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--c1);border:1.5px solid var(--b1);border-radius:14px;z-index:100;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.4);max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch">
+        <div id="dd-search-wrap" style="padding:8px 10px;border-bottom:1px solid var(--c3)">
+          <input id="dd-search" class="inp" placeholder="Qidirish..." style="margin:0;padding:9px 12px;font-size:13px" autocapitalize="none" autocorrect="off">
+        </div>
+        <div id="dd-list"></div>
+      </div>
+    </div>
+
+    <!-- PAROL -->
+    <div style="position:relative;margin-bottom:10px">
+      <label class="inp-label">Parol</label>
+      <input class="inp" id="pass-input" type="password" placeholder="Parolingiz" autocomplete="current-password" style="padding-right:48px">
+      <button id="pass-show" style="position:absolute;right:14px;bottom:14px;background:none;border:none;cursor:pointer;font-size:18px;color:var(--t2)">👁</button>
+    </div>
+    <div id="login-err" style="display:none;color:var(--r1);font-size:12px;padding:9px 12px;background:rgba(255,68,102,.08);border-radius:10px;margin-bottom:10px;text-align:center"></div>
+    <button class="btn btn-primary" id="btn-login">Kirish →</button>
+  </div>
+</div>
+
+<!-- ════════ XODIM EKRANI ════════ -->
+<div class="screen" id="screen-emp">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-time" id="e-clk">09:00</div>
+      <div class="tb-dot"></div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-user" id="e-username">-</div>
+      <button class="logout" id="e-logout">⏻ Chiqish</button>
+    </div>
+  </div>
+  <div class="scroll" id="e-scroll">
+    <div id="ep-home"></div>
+    <div id="ep-crm" style="display:none"></div>
+    <div id="ep-kpi" style="display:none"></div>
+    <div id="ep-tasks" style="display:none"></div>
+    <div id="ep-report" style="display:none"></div>
+    <div id="ep-chat" style="display:none"></div>
+  </div>
+  <div class="bnav" id="e-bnav">
+    <div class="bni on" data-ep="home"><div class="bni-ico">🏠</div><div class="bni-lbl">Bosh</div></div>
+    <div class="bni" data-ep="crm"><div class="bni-ico">💼</div><div class="bni-lbl">CRM</div></div>
+    <div class="bni" data-ep="kpi"><div class="bni-ico">📊</div><div class="bni-lbl">KPI</div></div>
+    <div class="bni" data-ep="tasks"><div class="bni-ico">✅</div><div class="bni-lbl">Vazifa</div></div>
+    <div class="bni" data-ep="report"><div class="bni-ico">📝</div><div class="bni-lbl">Hisobot</div></div>
+    <div class="bni" data-ep="chat"><div class="bni-ico">💬</div><div class="bni-lbl">Chat</div></div>
+  </div>
+</div>
+
+<!-- ════════ MENEJER EKRANI ════════ -->
+<div class="screen" id="screen-mgr">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-time" id="m-clk">09:00</div>
+      <div class="tb-dot"></div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-user" style="color:var(--y1)">Xasanboy T.</div>
+      <button class="logout" id="m-logout">⏻ Chiqish</button>
+    </div>
+  </div>
+  <div class="scroll" id="m-scroll">
+    <div id="mp-dash"></div>
+    <div id="mp-xod" style="display:none"></div>
+    <div id="mp-crm" style="display:none"></div>
+    <div id="mp-tasks" style="display:none"></div>
+    <div id="mp-chat" style="display:none"></div>
+    <div id="mp-soz" style="display:none"></div>
+  </div>
+  <div class="bnav" id="m-bnav">
+    <div class="bni on" data-mp="dash"><div class="bni-ico">⚡</div><div class="bni-lbl">Bosh</div></div>
+    <div class="bni" data-mp="xod"><div class="bni-ico">👥</div><div class="bni-lbl">Xodimlar</div></div>
+    <div class="bni" data-mp="crm"><div class="bni-ico">💼</div><div class="bni-lbl">CRM</div></div>
+    <div class="bni" data-mp="chat"><div class="bni-ico">💬</div><div class="bni-lbl">Chat</div></div>
+    <div class="bni" data-mp="soz"><div class="bni-ico">⚙️</div><div class="bni-lbl">Sozlama</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- CLIENT/DEBTOR FORM -->
+<div class="overlay" id="ov-client">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="cm-title">Yangi mijoz</div>
+    <input type="hidden" id="cm-id">
+    <input type="hidden" id="cm-eid">
+    <input type="hidden" id="cm-type">
+    <div class="inp-wrap"><label class="inp-label">Ismi *</label><input class="inp" id="cm-name" placeholder="To'liq ismi"></div>
+    <div class="inp-wrap"><label class="inp-label">Telefon</label><input class="inp" id="cm-phone" type="tel" placeholder="+998 90 123 45 67"></div>
+    <div class="inp-wrap"><label class="inp-label">Kompaniya</label><input class="inp" id="cm-co" placeholder="(ixtiyoriy)"></div>
+    <div id="cm-savdo">
+      <div class="inp-wrap"><label class="inp-label">Summa (so'm)</label><input class="inp" id="cm-sum" type="number" placeholder="0"></div>
+      <div class="inp-wrap"><label class="inp-label">Bosqich</label>
+        <select class="inp" id="cm-status">
+          <option value="new">Yangi</option><option value="contact">Aloqada</option>
+          <option value="negotiate">Muzokara</option><option value="won">Yutildi</option><option value="lost">Yutqizildi</option>
+        </select>
+      </div>
+      <div class="inp-wrap"><label class="inp-label">Manba</label>
+        <select class="inp" id="cm-source">
+          <option value="phone">Telefon</option><option value="instagram">Instagram</option>
+          <option value="telegram">Telegram</option><option value="referral">Referral</option><option value="other">Boshqa</option>
+        </select>
+      </div>
+      <div class="inp-wrap"><label class="inp-label">Follow-up (keyingi aloqa)</label><input type="date" class="inp" id="cm-fu"></div>
+    </div>
+    <div id="cm-und" style="display:none">
+      <div class="inp-wrap"><label class="inp-label">Jami qarz (so'm) *</label><input class="inp" id="cm-debt" type="number" placeholder="0"></div>
+      <div class="inp-wrap"><label class="inp-label">Holat</label>
+        <select class="inp" id="cm-dst">
+          <option value="unpaid">To'lanmagan</option><option value="partial">Qisman</option>
+          <option value="paid">To'langan</option><option value="court">Sud</option>
+        </select>
+      </div>
+      <div class="inp-wrap"><label class="inp-label">Follow-up</label><input type="date" class="inp" id="cm-dfu"></div>
+    </div>
+    <button class="btn btn-primary" id="cm-save" style="margin-top:4px">Saqlash</button>
+    <button class="btn btn-ghost" id="cm-cancel" style="margin-top:8px">Bekor</button>
+  </div>
+</div>
+
+<!-- STATUS -->
+<div class="overlay" id="ov-status">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="st-title">Bosqichni o'zgartirish</div>
+    <input type="hidden" id="st-id">
+    <input type="hidden" id="st-eid">
+    <input type="hidden" id="st-type">
+    <div id="st-opts" style="display:flex;flex-direction:column;gap:7px"></div>
+    <button class="btn btn-ghost" id="st-cancel" style="margin-top:12px">Bekor</button>
+  </div>
+</div>
+
+<!-- NOTE -->
+<div class="overlay" id="ov-note">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="note-title">Eslatma</div>
+    <input type="hidden" id="note-id">
+    <input type="hidden" id="note-eid">
+    <div class="inp-wrap"><label class="inp-label">Matn</label>
+      <textarea class="inp" id="note-txt" rows="4" placeholder="Masalan: Ertaga soat 10 da qo'ng'iroq..."></textarea>
+    </div>
+    <button class="btn btn-primary" id="note-save">Qo'shish</button>
+    <button class="btn btn-ghost" id="note-cancel" style="margin-top:8px">Bekor</button>
+  </div>
+</div>
+
+<!-- SCHEDULE -->
+<div class="overlay" id="ov-sched">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div class="sheet-title" style="margin:0" id="sg-title">Grafik</div>
+      <button class="btn-sm bs-blue" id="sg-edit-btn">✏️ Tuzish</button>
+    </div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:14px" id="sg-info"></div>
+    <input type="hidden" id="sg-cid">
+    <input type="hidden" id="sg-eid">
+    <div id="sg-view">
+      <div id="sg-progress"></div>
+      <div id="sg-table"></div>
+      <button class="btn btn-ghost" id="sg-close" style="margin-top:10px">Yopish</button>
+    </div>
+    <div id="sg-form" style="display:none">
+      <div class="inp-wrap"><label class="inp-label">To'lov davriyligi</label>
+        <select class="inp" id="sg-period">
+          <option value="monthly">Oylik</option>
+          <option value="biweekly">Har 2 haftada</option>
+          <option value="weekly">Haftalik</option>
+        </select>
+      </div>
+      <div class="inp-wrap"><label class="inp-label">Davr soni</label>
+        <select class="inp" id="sg-count">
+          <option value="1">1 ta</option><option value="2">2 ta</option><option value="3" selected>3 ta</option>
+          <option value="4">4 ta</option><option value="6">6 ta</option><option value="9">9 ta</option>
+          <option value="12">12 ta</option><option value="18">18 ta</option><option value="24">24 ta</option>
+        </select>
+      </div>
+      <div class="inp-wrap"><label class="inp-label">Birinchi to'lov sanasi</label>
+        <input type="date" class="inp" id="sg-start">
+      </div>
+      <div id="sg-preview" style="background:var(--c2);border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--c3);display:none">
+        <div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Ko'rinishi</div>
+        <div id="sg-prev-rows"></div>
+      </div>
+      <button class="btn btn-primary" id="sg-save">Saqlash</button>
+      <button class="btn btn-ghost" id="sg-back" style="margin-top:8px">Orqaga</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAY -->
+<div class="overlay" id="ov-pay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="pay-title">To'lov kiritish</div>
+    <div class="pay-box">
+      <div class="pay-total-lbl">Jami qarzdorlik</div>
+      <div class="pay-total" id="pay-total">-</div>
+      <div class="pay-remain">Qoldi: <b id="pay-left">-</b></div>
+    </div>
+    <input type="hidden" id="pay-cid">
+    <input type="hidden" id="pay-eid">
+    <input type="hidden" id="pay-pidx">
+    <div class="inp-wrap"><label class="inp-label">To'lov summasi (so'm) *</label>
+      <input class="inp" id="pay-amt" type="number" placeholder="0">
+    </div>
+    <div class="inp-wrap"><label class="inp-label">Izoh (ixtiyoriy)</label>
+      <input class="inp" id="pay-note" placeholder="Bank, naqd, karta...">
+    </div>
+    <button class="btn btn-success" id="pay-save">✓ Tasdiqlash</button>
+    <button class="btn btn-ghost" id="pay-cancel" style="margin-top:8px">Bekor</button>
+  </div>
+</div>
+
+<!-- EMP FORM -->
+<div class="overlay" id="ov-emp">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="emp-title">Xodim qo'shish</div>
+    <input type="hidden" id="em-id">
+    <div class="inp-wrap"><label class="inp-label">Ismi *</label><input class="inp" id="em-name" placeholder="To'liq ismi"></div>
+    <div class="inp-wrap"><label class="inp-label">Lavozim</label><input class="inp" id="em-pos" placeholder="Masalan: Savdo menejer"></div>
+    <div class="inp-wrap"><label class="inp-label">Bo'lim</label>
+      <select class="inp" id="em-dept">
+        <option value="savdo">Sotuvchi</option>
+        <option value="und">Undiruvchi</option>
+      </select>
+    </div>
+    <div class="inp-wrap"><label class="inp-label">Telefon</label><input class="inp" id="em-phone" type="tel" placeholder="+998..."></div>
+    <div class="inp-wrap"><label class="inp-label">Kirish paroli</label><input class="inp" id="em-pw" placeholder="Masalan: 1234"></div>
+    <div class="inp-wrap"><label class="inp-label">Base maosh (so'm)</label><input class="inp" id="em-base" type="number" value="3500000"></div>
+    <div class="inp-wrap">
+      <label class="inp-label">Profil rangi</label>
+      <div class="color-row" id="em-colors">
+        <div class="cdot sel" data-c="#4f6ef7" style="background:#4f6ef7"></div>
+        <div class="cdot" data-c="#00e5a0" style="background:#00e5a0"></div>
+        <div class="cdot" data-c="#ff4466" style="background:#ff4466"></div>
+        <div class="cdot" data-c="#ffb822" style="background:#ffb822"></div>
+        <div class="cdot" data-c="#a855f7" style="background:#a855f7"></div>
+        <div class="cdot" data-c="#22d3ee" style="background:#22d3ee"></div>
+        <div class="cdot" data-c="#f97316" style="background:#f97316"></div>
+        <div class="cdot" data-c="#ec4899" style="background:#ec4899"></div>
+      </div>
+      <input type="hidden" id="em-color" value="#4f6ef7">
+    </div>
+    <button class="btn btn-primary" id="em-save">Saqlash</button>
+    <button class="btn btn-ghost" id="em-cancel" style="margin-top:8px">Bekor</button>
+  </div>
+</div>
+
+<!-- SALARY -->
+<div class="overlay" id="ov-salary">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sal-title">Maosh</div>
+    <input type="hidden" id="sal-eid">
+    <div style="background:var(--c2);border:1px solid var(--c3);border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Hisoblangan</div>
+      <div style="font-size:30px;font-weight:900;color:var(--g1)" id="sal-prev">-</div>
+      <div style="font-size:11px;color:var(--t2);margin-top:5px" id="sal-brkdown"></div>
+    </div>
+    <div class="inp-wrap"><label class="inp-label">Base maosh</label><input class="inp" id="sal-base" type="number"></div>
+    <div class="inp-wrap"><label class="inp-label">Qo'shimcha bonus</label><input class="inp" id="sal-bonus" type="number" value="0"></div>
+    <div class="inp-wrap"><label class="inp-label">Jarima</label><input class="inp" id="sal-fine" type="number" value="0"></div>
+    <div class="inp-wrap"><label class="inp-label">Kech kelish (marta)</label><input class="inp" id="sal-late" type="number" value="0"></div>
+    <button class="btn btn-primary" id="sal-save">Saqlash</button>
+    <button class="btn btn-ghost" id="sal-cancel" style="margin-top:8px">Bekor</button>
+  </div>
+</div>
+
+<!-- RATE -->
+<div class="overlay" id="ov-rate">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="rate-title">Baholash</div>
+    <input type="hidden" id="rate-eid">
+    <div style="text-align:center;padding:8px 0 18px">
+      <div id="star-row" style="display:flex;gap:12px;justify-content:center;margin-bottom:8px">
+        <span style="font-size:36px;cursor:pointer;transition:.15s;opacity:.25" data-s="1">⭐</span>
+        <span style="font-size:36px;cursor:pointer;transition:.15s;opacity:.25" data-s="2">⭐</span>
+        <span style="font-size:36px;cursor:pointer;transition:.15s;opacity:.25" data-s="3">⭐</span>
+        <span style="font-size:36px;cursor:pointer;transition:.15s;opacity:.25" data-s="4">⭐</span>
+        <span style="font-size:36px;cursor:pointer;transition:.15s;opacity:.25" data-s="5">⭐</span>
+      </div>
+      <div id="star-lbl" style="font-size:13px;color:var(--t2);font-weight:600">Yulduz tanlang</div>
+    </div>
+    <div class="inp-wrap"><label class="inp-label">Izoh</label>
+      <textarea class="inp" id="rate-note" rows="3" placeholder="Bugun juda yaxshi ishladi..."></textarea>
+    </div>
+    <button class="btn btn-primary" id="rate-save">Saqlash</button>
+    <button class="btn btn-ghost" id="rate-cancel" style="margin-top:8px">Bekor</button>
+  </div>
+</div>
+
+<!-- TASK FORM -->
+<div class="overlay" id="ov-task">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Vazifa berish</div>
+    <div class="inp-wrap"><label class="inp-label">Xodim *</label><select class="inp" id="task-emp"></select></div>
+    <div class="inp-wrap"><label class="inp-label">Vazifa *</label><textarea class="inp" id="task-txt" rows="3" placeholder="Aniq vazifani yozing..."></textarea></div>
+    <div class="inp-wrap"><label class="inp-label">Muhimlik</label>
+      <select class="inp" id="task-pri">
+        <option value="high">Yuqori — Bugun bajarilishi shart</option>
+        <option value="mid" selected>O'rta — Bu hafta</option>
+        <option value="low">Past — Keyin</option>
+      </select>
+    </div>
+    <div class="inp-wrap"><label class="inp-label">Deadline</label><input type="date" class="inp" id="task-dl"></div>
+    <button class="btn btn-primary" id="task-save">Berish</button>
+    <button class="btn btn-ghost" id="task-cancel" style="margin-top:8px">Bekor</button>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<!-- CALL KIRITISH -->
+<div class="overlay" id="ov-call">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Call natijasi qo'shish</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="background:var(--c2);border:2px solid var(--c3);border-radius:12px;padding:12px;text-align:center;cursor:pointer" id="call-plus" onclick="changeCallCount(1)">
+        <div style="font-size:28px;font-weight:900;color:var(--g1)" id="call-count-disp">+1</div>
+        <div style="font-size:11px;color:var(--t2)">Call soni</div>
+      </div>
+      <div style="background:var(--c2);border:1px solid var(--c3);border-radius:12px;padding:12px">
+        <div style="font-size:11px;color:var(--t2);margin-bottom:6px">Jami bugun</div>
+        <div style="font-size:24px;font-weight:900;color:var(--bl)" id="call-today-total">0</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:12px">
+      <button class="btn-sm bs-blue" style="flex:1" onclick="changeCallCount(1)">+1</button>
+      <button class="btn-sm bs-blue" style="flex:1" onclick="changeCallCount(3)">+3</button>
+      <button class="btn-sm bs-blue" style="flex:1" onclick="changeCallCount(5)">+5</button>
+      <button class="btn-sm bs-blue" style="flex:1" onclick="changeCallCount(10)">+10</button>
+    </div>
+    <div class="inp-wrap"><label class="inp-label">Natija</label>
+      <select class="inp" id="call-result">
+        <option value="answered">Javob berdi</option>
+        <option value="noanswer">Javob bermadi</option>
+        <option value="busy">Band edi</option>
+        <option value="callback">Qayta qo'ng'iroq</option>
+        <option value="interested">Qiziqdi</option>
+        <option value="notinterested">Qiziqmadi</option>
+      </select>
+    </div>
+    <div class="inp-wrap"><label class="inp-label">Izoh (ixtiyoriy)</label>
+      <input class="inp" id="call-note" placeholder="Masalan: Ertaga qayta qo'ng'iroq...">
+    </div>
+    <input type="hidden" id="call-add-count" value="1">
+    <button class="btn btn-primary" id="call-save">Qo'shish</button>
+    <button class="btn btn-ghost" id="call-cancel" style="margin-top:8px">Bekor</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-oy">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Oylik Hisobot</div>
+    <input type="hidden" id="oy-eid">
+    <div id="oy-content"></div>
+    <button class="btn btn-ghost" id="oy-close" style="margin-top:8px">Yopish</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-callresult">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;padding:4px 0 14px">
+      <div style="font-size:28px;margin-bottom:6px">📞</div>
+      <div style="font-size:16px;font-weight:800" id="cr-cname">-</div>
+      <div style="font-size:12px;color:var(--t2);margin-top:3px" id="cr-cphone">-</div>
+    </div>
+    <input type="hidden" id="cr-id">
+    <input type="hidden" id="cr-eid">
+    <div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Natija</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      <button id="cr-yes" style="padding:18px 8px;border-radius:14px;border:2px solid rgba(0,229,160,.3);background:rgba(0,229,160,.08);color:var(--g1);font-size:14px;font-weight:700;cursor:pointer">✅ Gaplashdim</button>
+      <button id="cr-no" style="padding:18px 8px;border-radius:14px;border:2px solid rgba(255,68,102,.3);background:rgba(255,68,102,.08);color:var(--r1);font-size:14px;font-weight:700;cursor:pointer">❌ Javob bermadi</button>
+    </div>
+    <div id="cr-mood-wrap" style="display:none">
+      <div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Mijoz kayfiyati</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <button class="cr-m" data-m="positive" style="padding:13px;border-radius:12px;border:1.5px solid rgba(0,229,160,.25);background:rgba(0,229,160,.06);color:var(--g1);font-size:13px;font-weight:700;cursor:pointer">😊 Ijobiy</button>
+        <button class="cr-m" data-m="neutral" style="padding:13px;border-radius:12px;border:1.5px solid rgba(107,133,255,.25);background:rgba(107,133,255,.06);color:var(--bl);font-size:13px;font-weight:700;cursor:pointer">😐 Neytral</button>
+        <button class="cr-m" data-m="negative" style="padding:13px;border-radius:12px;border:1.5px solid rgba(255,68,102,.25);background:rgba(255,68,102,.06);color:var(--r1);font-size:13px;font-weight:700;cursor:pointer">😤 Salbiy</button>
+        <button class="cr-m" data-m="later" style="padding:13px;border-radius:12px;border:1.5px solid rgba(255,184,34,.25);background:rgba(255,184,34,.06);color:var(--y1);font-size:13px;font-weight:700;cursor:pointer">🔄 Keyinroq</button>
+      </div>
+      <div class="inp-wrap">
+        <label class="inp-label">Izoh (ixtiyoriy)</label>
+        <input class="inp" id="cr-note" placeholder="Keyingi qadam, muhim ma'lumot...">
+      </div>
+    </div>
+    <button class="btn btn-ghost" id="cr-skip" style="margin-top:4px;font-size:12px">O'tkazib yuborish</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-del">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;padding:8px 0 18px">
+      <div style="font-size:42px;margin-bottom:10px">🗑️</div>
+      <div style="font-size:17px;font-weight:800;margin-bottom:6px">O'chirish</div>
+      <div style="font-size:13px;color:var(--t2)" id="del-text">Tasdiqlaysizmi?</div>
+    </div>
+    <input type="hidden" id="del-id">
+    <input type="hidden" id="del-type">
+    <button class="btn btn-danger" id="del-ok">Ha, o'chirish</button>
+    <button class="btn btn-ghost" id="del-cancel" style="margin-top:8px">Bekor</button>
+  </div>
+</div>
+
+<!-- CHAT CONV -->
+<div class="overlay" id="ov-chat">
+  <div class="sheet" style="padding:0;padding-bottom:0;display:flex;flex-direction:column;max-height:85vh">
+    <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 12px;border-bottom:1px solid var(--c3);flex-shrink:0">
+      <div id="conv-av" style="width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0"></div>
+      <div style="flex:1">
+        <div id="conv-name" style="font-size:15px;font-weight:700">-</div>
+        <div id="conv-online" style="font-size:11px;color:var(--t2)">Online</div>
+      </div>
+      <button class="btn-sm bs-gray" id="conv-close">✕</button>
+    </div>
+    <div id="conv-msgs" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px;min-height:180px;max-height:320px"></div>
+    <div style="display:flex;gap:8px;padding:10px 16px 24px;border-top:1px solid var(--c3)">
+      <input style="flex:1;background:var(--c2);border:1.5px solid var(--c3);color:var(--tx);padding:11px 14px;border-radius:12px;font-size:14px;outline:none;font-family:inherit;transition:.2s" id="conv-inp" placeholder="Xabar...">
+      <button style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--b1),var(--b2));border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(79,110,247,.3)" id="conv-send">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var TODAY = (function(){var d=new Date(),p=function(n){return n<10?'0'+n:''+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())})();
+var CFG = {callPlan:30, kpiBonus:500000, lateFine:50000, kpiPer10:100000};
+var TG = (function(){
+  var def={token:'8696048816:AAFqqFSOBnckRKgX38q12ogXFTtjz8SZ4zA',chatId:'5523598511',on:true};
+  try{
+    def.token=localStorage.getItem('tg_token')||def.token;
+    def.chatId=localStorage.getItem('tg_chat')||def.chatId;
+  }catch(e){}
+  return def;
+})();
+// localStorage Safari local file da ishlamasligi mumkin — try/catch
+var SMS_CFG = (function(){
+  var def={login:'',pass:'',sender:'4546'};
+  try{
+    def.login=localStorage.getItem('sms_login')||'';
+    def.pass=localStorage.getItem('sms_pass')||'';
+    def.sender=localStorage.getItem('sms_sender')||'4546';
+  }catch(e){}
+  // Cookie fallback
+  try{
+    var ck=document.cookie;
+    if(!def.login){var m=ck.match(/sms_login=([^;]*)/);if(m)def.login=decodeURIComponent(m[1]);}
+    if(!def.pass){var m2=ck.match(/sms_pass=([^;]*)/);if(m2)def.pass=decodeURIComponent(m2[1]);}
+    if(!def.sender){var m3=ck.match(/sms_sender=([^;]*)/);if(m3)def.sender=decodeURIComponent(m3[1]);}
+  }catch(e2){}
+  return def;
+})();
+var SMS_LOG = []; // {to, name, msg, time, ok}
+var TG_LOG = [];  // {msg, time}
+
+var USERS = {
+  xasanboy:{uid:'xasanboy',login:'xasanboy',name:'Xasanboy Tojiboyev',short:'Xasanboy T.',role:'mgr',pw:'1234',color:'#ffb822',ini:'XT'},
+  motabar:{uid:'mot',login:'motabar',name:'Motabar Yusupova',short:'Motabar',role:'und',pw:'1111',color:'#ff4466',ini:'MY',eid:1},
+  kamila:{uid:'kam',login:'kamila',name:'Kamila Rahimova',short:'Kamila',role:'savdo',pw:'2222',color:'#00e5a0',ini:'KR',eid:2}
+};
+
+var EMPS = [
+  {id:1,uid:'mot',name:'Motabar Yusupova',pos:'Undiruvchi',dept:'und',color:'#ff4466',ini:'MY',
+   status:'on',calls:8,kpi:88,warns:0,rating:4.1,base:3200000,exB:0,exF:0,streak:3,phone:'+998901234571',repSent:false,
+   debtors:[
+     {id:101,n:'Bahodir Yusupov',phone:'+998901110001',co:'',debt:8500000,paid:0,st:'unpaid',fu:'',
+      notes:['2025-01-10: Telefonga javob bermadi. 3 marta urinildi'],sch:null},
+     {id:102,n:'Sarvinoz Karimova',phone:'+998901110002',co:'Nur LLC',debt:4200000,paid:2100000,st:'partial',fu:'2025-02-18',
+      notes:['2025-01-18: 2.1M toladi. Qolgan 2.1M fevralda'],
+      sch:{p:'monthly',n:2,s:'2025-01-18',rows:[
+        {d:'2025-01-18',a:2100000,paid:true,pa:2100000,pd:'2025-01-18'},
+        {d:'2025-02-18',a:2100000,paid:false,pa:0,pd:''}
+      ]}},
+     {id:103,n:'Nodir Xolmatov',phone:'+998901110003',co:'Nodir Group',debt:5800000,paid:5800000,st:'paid',fu:'',
+      notes:['2025-01-20: Toliq toladi!'],sch:null},
+     {id:104,n:'Gulnora Tosheva',phone:'+998901110004',co:'',debt:2300000,paid:0,st:'court',fu:'2025-02-10',
+      notes:['2025-01-15: Sud arizasi topshirildi'],sch:null},
+     {id:105,n:'Sherzod Abdullayev',phone:'+998901110005',co:'Sherzod Savdo',debt:6000000,paid:1000000,st:'partial',fu:'2025-02-01',
+      notes:[],
+      sch:{p:'monthly',n:6,s:'2025-01-01',rows:[
+        {d:'2025-01-01',a:1000000,paid:true,pa:1000000,pd:'2025-01-01'},
+        {d:'2025-02-01',a:1000000,paid:false,pa:0,pd:''},
+        {d:'2025-03-01',a:1000000,paid:false,pa:0,pd:''},
+        {d:'2025-04-01',a:1000000,paid:false,pa:0,pd:''},
+        {d:'2025-05-01',a:1000000,paid:false,pa:0,pd:''},
+        {d:'2025-06-01',a:1000000,paid:false,pa:0,pd:''}
+      ]}}
+   ]},
+  {id:2,uid:'kam',name:'Kamila Rahimova',pos:'Sotuvchi',dept:'savdo',color:'#00e5a0',ini:'KR',
+   status:'on',calls:22,kpi:115,warns:0,rating:4.4,base:3500000,exB:0,exF:0,streak:7,phone:'+998901234572',repSent:false,
+   clients:[
+     {id:201,n:'Hamid Rahimov',phone:'+998902220001',co:'Hamid Group',sum:3500000,st:'won',src:'referral',fu:'',
+      notes:['2025-01-20: Shartnoma imzolandi! 3.5M']},
+     {id:202,n:'Dilnoza Nazarova',phone:'+998902220002',co:'',sum:2800000,st:'negotiate',src:'instagram',fu:'2025-02-01',
+      notes:['2025-01-18: Narx bo\'yicha muzokara. 3M minimum']},
+     {id:203,n:'Sanjar Umarov',phone:'+998902220003',co:'Sanjar IT',sum:4900000,st:'contact',src:'telegram',fu:'2025-01-28',
+      notes:['2025-01-17: Qiziqish bildirdi. Demo kerak']},
+     {id:204,n:'Zulfiya Mirzayeva',phone:'+998902220004',co:'',sum:1800000,st:'new',src:'phone',fu:'',notes:[]},
+     {id:205,n:'Jamshid Tursunov',phone:'+998902220005',co:'JT Trade',sum:7200000,st:'negotiate',src:'referral',fu:'2025-01-30',
+      notes:['2025-01-19: Katta buyurtma. Qaror 31 yanvarda']}
+   ]}
+];
+
+var TIME_LOG = [];
+var CALL_LOG = []; // {uid, name, type:'in'|'out'|'break'|'cont', time, date}
+var TASKS = [
+  {id:1,eid:2,txt:'Dilnoza bilan 3M narx muzokara',pri:'high',dl:'Bugun',done:false},
+  {id:2,eid:1,txt:'Bahodir — 3 marta qongiroq',pri:'high',dl:'Bugun',done:false},
+  {id:3,eid:2,txt:'Haftalik savdo hisoboti',pri:'mid',dl:'Juma',done:false},
+  {id:4,eid:1,txt:'Gulnora — sud hujjatlarini tekshirish',pri:'mid',dl:'Erta',done:false}
+];
+var nTask = 5;
+
+var GRP = [
+  {uid:'kam',name:'Kamila',ini:'KR',c:'#00e5a0',txt:'Hamid bilan shartnoma! 3.5M 🔥',tm:'10:30'},
+  {uid:'mgr',name:'Xasanboy T.',ini:'XT',c:'#ffb822',txt:'Ajoyib! Barchangizni tabriklaymen!',tm:'10:32'},
+  {uid:'mot',name:'Motabar',ini:'MY',c:'#ff4466',txt:'Men ham Sherzoddan 1M oldim!',tm:'10:35'}
+];
+var DM = {};
+var nDM = 1;
+
+// LEAD / DEBT STAGE CONFIGS
+var LEAD_ST = [
+  {v:'new',l:'Yangi',c:'#ffb822',bg:'rgba(255,184,34,.12)'},
+  {v:'contact',l:'Aloqada',c:'#6b85ff',bg:'rgba(79,110,247,.15)'},
+  {v:'negotiate',l:'Muzokara',c:'#a855f7',bg:'rgba(168,85,247,.12)'},
+  {v:'won',l:'Yutildi',c:'#00e5a0',bg:'rgba(0,229,160,.12)'},
+  {v:'lost',l:'Yutqizildi',c:'#ff4466',bg:'rgba(255,68,102,.12)'}
+];
+var DEBT_ST = [
+  {v:'unpaid',l:"To'lanmagan",c:'#ff4466',bg:'rgba(255,68,102,.12)'},
+  {v:'partial',l:'Qisman',c:'#ffb822',bg:'rgba(255,184,34,.12)'},
+  {v:'paid',l:"To'langan",c:'#00e5a0',bg:'rgba(0,229,160,.12)'},
+  {v:'court',l:'Sudda',c:'#a855f7',bg:'rgba(168,85,247,.12)'}
+];
+var EMP_ST = [
+  {v:'on',l:'Online',c:'#00e5a0',bg:'rgba(0,229,160,.1)'},
+  {v:'break',l:'Tanaffus',c:'#ffb822',bg:'rgba(255,184,34,.1)'},
+  {v:'off',l:'Offline',c:'#ff4466',bg:'rgba(255,68,102,.1)'}
+];
+var SRC_ICO = {phone:'📞',instagram:'📱',telegram:'✈️',referral:'👥',other:'📌'};
+var SRC_LBL = {phone:'Tel',instagram:'Insta',telegram:'TG',referral:'Referral',other:'Boshqa'};
+
+// =====================================================
+// UTILS
+// =====================================================
+function g(id){return document.getElementById(id);}
+var _tt=null;
+function toast(msg,type){
+  var t=g('toast');if(!t)return;
+  if(_tt)clearTimeout(_tt);
+  t.textContent=msg;
+  t.style.borderColor=type==='ok'?'rgba(0,229,160,.3)':type==='err'?'rgba(255,68,102,.3)':type==='warn'?'rgba(255,184,34,.3)':'var(--c3)';
+  t.style.color=type==='ok'?'var(--g1)':type==='err'?'var(--r1)':type==='warn'?'var(--y1)':'var(--tx)';
+  t.classList.remove('on');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    t.classList.add('on');
+    _tt=setTimeout(function(){t.classList.remove('on');},3000);
+  });});
+}
+function p2(n){return n<10?'0'+n:''+n;}
+function fM(n){return(n/1000000).toFixed(2)+'M';}
+function fK(n){return Math.round(n/1000)+'K';}
+function nowT(){var d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes());}
+function nowD(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function fmtD(s){if(!s)return '';var p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
+function dmKey(a,b){return[a,b].sort().join('_');}
+function addM(s,n){var d=new Date(s);d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function addD(s,n){var d=new Date(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function getEmp(id){return EMPS.find(function(e){return e.id===(id||curEid);});}
+function findDebtor(cid){for(var i=0;i<EMPS.length;i++){if(EMPS[i].debtors){var d=EMPS[i].debtors.find(function(x){return x.id===cid;});if(d)return{emp:EMPS[i],d:d};}}return null;}
+function calcSal(e){var s=e.base;if(e.kpi>=100){s+=CFG.kpiBonus;s+=Math.floor((e.kpi-100)/10)*CFG.kpiPer10;}s-=e.warns*CFG.lateFine;s+=(e.exB||0)-(e.exF||0);return Math.max(s,Math.floor(e.base*0.4));}
+function stPill(cfg,v){var s=cfg.find(function(x){return x.v===v;})||{l:v,c:'#888',bg:'rgba(128,128,128,.1)'};return '<span class="pill" style="background:'+s.bg+';color:'+s.c+'">'+s.l+'</span>';}
+function fuBadge(fu){
+  if(!fu)return '';
+  var diff=Math.round((new Date(fu)-new Date(TODAY))/86400000);
+  if(diff<0)return '<span class="pill pill-red">⚠️ Kechikdi</span>';
+  if(diff===0)return '<span class="pill pill-red">🔴 Bugun!</span>';
+  if(diff<=2)return '<span class="pill pill-yellow">🟡 '+diff+' kun</span>';
+  return '<span class="pill pill-blue">'+fmtD(fu)+'</span>';
+}
+function openOv(id){var e=g('ov-'+id);if(e)e.classList.add('on');}
+function closeOv(id){var e=g('ov-'+id);if(e)e.classList.remove('on');}
+
+// =====================================================
+// LOGIN
+// =====================================================
+var curUser=null, curEid=null, selUid=null;
+
+var ddOpen = false;
+var ddFilter = '';
+
+function buildLogin(){
+  renderDDList('');
+}
+
+function renderDDList(filter){
+  var el=g('dd-list');if(!el)return;
+  var roles={mgr:'Menejer',und:'Undiruvchi',savdo:'Sotuvchi'};
+  var keys=Object.keys(USERS);
+  var fl=(filter||'').toLowerCase();
+
+  // Oxirgi kirgan topamiz
+  var lastLogin='';
+  try{var ck=document.cookie;var cm=ck.match(/plast=([^;]*)/);if(cm)lastLogin=decodeURIComponent(cm[1]);}catch(e){}
+
+  // Tartiblaymiz: oxirgi kirgan birinchi
+  var sorted=keys.slice().sort(function(a,b){
+    if(USERS[a].login===lastLogin||USERS[a].uid===lastLogin)return -1;
+    if(USERS[b].login===lastLogin||USERS[b].uid===lastLogin)return 1;
+    return 0;
+  });
+
+  var h='';
+  for(var i=0;i<sorted.length;i++){
+    var u=USERS[sorted[i]];
+    if(fl&&u.name.toLowerCase().indexOf(fl)<0)continue;
+    var isLast=(u.login===lastLogin||u.uid===lastLogin);
+    h+='<div data-uid="'+sorted[i]+'" class="dd-item" style="display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-bottom:1px solid var(--c3);background:'+(isLast?'rgba(79,110,247,.06)':'transparent')+'">'+
+      '<div style="width:36px;height:36px;border-radius:11px;background:'+u.color+'22;color:'+u.color+';font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+u.ini+'</div>'+
+      '<div style="flex:1">'+
+        '<div style="font-size:14px;font-weight:700">'+u.name+'</div>'+
+        '<div style="font-size:11px;color:var(--t2);margin-top:1px">'+roles[u.role]+'</div>'+
+      '</div>'+
+      (isLast?'<span style="font-size:10px;color:var(--bl);font-weight:700;background:rgba(79,110,247,.12);padding:3px 8px;border-radius:6px">Oxirgi</span>':'<span style="color:var(--t2)">›</span>')+
+    '</div>';
+  }
+  if(!h)h='<div style="padding:16px;text-align:center;color:var(--t2);font-size:13px">Topilmadi</div>';
+  el.innerHTML=h;
+}
+
+function toggleDropdown(){
+  var dd=g('login-dropdown');var arrow=g('dd-arrow');
+  if(!dd)return;
+  ddOpen=!ddOpen;
+  dd.style.display=ddOpen?'block':'none';
+  if(arrow)arrow.style.transform=ddOpen?'rotate(180deg)':'rotate(0)';
+  var lf=g('login-field');
+  if(lf)lf.style.borderColor=ddOpen?'var(--b1)':'var(--c4)';
+  if(ddOpen){
+    var ds=g('dd-search');
+    if(ds){ds.value='';renderDDList('');}
+    // 20+ xodim bo'lsa qidiruv ga fokus, kamroq bo'lsa parol ga
+    var keys2=Object.keys(USERS);
+    if(keys2.length>6){
+      setTimeout(function(){try{var ds2=g('dd-search');if(ds2)ds2.focus();}catch(e){}},100);
+    }
+  }
+}
+
+function closeDropdown(){
+  ddOpen=false;
+  var dd=g('login-dropdown');if(dd)dd.style.display='none';
+  var arrow=g('dd-arrow');if(arrow)arrow.style.transform='rotate(0)';
+  var lf=g('login-field');if(lf)lf.style.borderColor=selUid?'var(--b1)':'var(--c4)';
+}
+function selectUser(uid){
+  selUid=uid;
+  var u=USERS[uid];if(!u)return;
+  // Field ni yangilash
+  var nm=g('login-sel-name');
+  if(nm){nm.textContent=u.name;nm.style.color='var(--tx)';}
+  var av=g('login-sel-av');
+  if(av){av.textContent=u.ini;av.style.background=u.color+'22';av.style.color=u.color;av.style.display='flex';}
+  // Cookie ga saqlaymiz
+  try{
+    var exp='; expires=Fri, 31 Dec 2099 23:59:59 GMT; path=/';
+    document.cookie='plast='+(u.login||u.uid)+exp;
+  }catch(e2){}
+  closeDropdown();
+  // Parol ga fokus
+  var pi=g('pass-input');
+  if(pi){pi.value='';setTimeout(function(){try{pi.focus();}catch(e){}},150);}
+  var er=g('login-err');if(er)er.style.display='none';
+}
+function doLogin(){
+  if(!selUid){
+    var er2=g('login-err');if(er2){er2.textContent='Ismingizni tanlang!';er2.style.display='block';}
+    return;
+  }
+  var u=USERS[selUid];if(!u)return;
+  var pi=g('pass-input');var er=g('login-err');
+  var pw=pi?pi.value:'';
+  if(!pw){
+    if(er){er.textContent='Parolni kiriting!';er.style.display='block';}
+    if(pi)pi.focus();return;
+  }
+  if(pw!==u.pw&&pw!=='0000'){
+    if(er){er.textContent='Parol xato! Qaytadan urinib koring.';er.style.display='block';}
+    if(pi){pi.value='';pi.focus();}return;
+  }
+  if(er)er.style.display='none';
+  curUser=u;curEid=u.eid||null;
+  var screens=document.querySelectorAll('.screen');
+  for(var i=0;i<screens.length;i++)screens[i].classList.remove('active');
+  if(u.role==='mgr'){
+    g('screen-mgr').classList.add('active');
+    initMgr();
+    if(typeof loadFromSupabase==='function')loadFromSupabase();
+  } else {
+    g('screen-emp').classList.add('active');
+    g('e-username').textContent=u.short;
+    initEmp();
+  }
+}
+function doLogout(){
+  stopTimer();curUser=null;curEid=null;selUid=null;
+  var screens=document.querySelectorAll('.screen');
+  for(var i=0;i<screens.length;i++)screens[i].classList.remove('active');
+  g('screen-login').classList.add('active');
+  selUid=null;
+  var nm=g('login-sel-name');if(nm){nm.textContent='Ismingizni tanlang...';nm.style.color='var(--t3)';}
+  var av=g('login-sel-av');if(av)av.style.display='none';
+  var lf=g('login-field');if(lf)lf.style.borderColor='var(--c4)';
+  var pi=g('pass-input');if(pi)pi.value='';
+  var er=g('login-err');if(er)er.style.display='none';
+  closeDropdown();
+  toast('Tizimdan chiqdingiz');
+}
+
+// =====================================================
+// TIMER
+// =====================================================
+var tSec=0,tState='idle',tInt=null;
+function stopTimer(){if(tInt){clearInterval(tInt);tInt=null;}tSec=0;tState='idle';}
+function renderTimer(wrap){
+  var w=g(wrap);if(!w)return;
+  var h=p2(Math.floor(tSec/3600)),m=p2(Math.floor(tSec%3600/60)),s=p2(tSec%60);
+  var col=tState==='active'?'var(--g1)':tState==='break'?'var(--y1)':'var(--b1)';
+  var lbl=tState==='active'?'ISH VAQTI':tState==='break'?'TANAFFUS':'BOSHLANMAGAN';
+  var hint=tState==='active'?'Ishlayapti...':tState==='break'?'Tanaffus vaqti':'Boshlash uchun tugmani bosing';
+  var btns='';
+  if(tState==='idle'){btns='<button class="btn btn-primary" id="t-s">▶ Ishni Boshlash</button>';}
+  else if(tState==='active'){
+    btns='<button class="btn btn-warn" style="flex:1" id="t-b">⏸ Tanaffus</button>'+
+         '<button class="btn btn-danger" style="flex:1" id="t-st">⏹ Tugatish</button>';
+  }else{btns='<button class="btn btn-success" id="t-c">▶ Davom etish</button>';}
+  w.innerHTML='<div class="timer-box">'+
+    '<div class="timer-status" style="color:'+col+'">'+lbl+'</div>'+
+    '<div class="timer-display" style="color:'+col+'">'+h+':'+m+':'+s+'</div>'+
+    '<div class="timer-hint">'+hint+'</div>'+
+    '<div class="timer-btns">'+btns+'</div>'+
+  '<button onclick="openCallModal()" style="width:100%;margin-top:10px;padding:11px;border-radius:12px;border:none;background:rgba(107,133,255,.15);color:var(--bl);font-size:13px;font-weight:700;cursor:pointer">📞 Call qoshish (+natija)</button>'+
+  '</div>';
+  var ts=g('t-s');if(ts)ts.onclick=function(){tState='active';tInt=setInterval(function(){tSec++;renderTimer(wrap);},1000);renderTimer(wrap);toast('Ish boshlandi!','ok');
+    var _eu=curUser;if(_eu&&_eu.role!=='mgr'){
+      tgAlert('▶️','Ish boshlandi',_eu.name+' ish boshladi — '+nowT());
+      TIME_LOG.unshift({uid:_eu.uid,name:_eu.short,type:'in',time:nowT(),date:nowD()});
+    }};
+  var tb=g('t-b');if(tb)tb.onclick=function(){clearInterval(tInt);tInt=null;tState='break';renderTimer(wrap);toast('Tanaffus');
+    if(curUser&&curUser.role!=='mgr')TIME_LOG.unshift({uid:curUser.uid,name:curUser.short,type:'break',time:nowT(),date:nowD()});};
+  var tst=g('t-st');if(tst)tst.onclick=function(){clearInterval(tInt);tInt=null;tState='idle';renderTimer(wrap);toast('Ish tugadi!');
+    var _eu2=curUser;if(_eu2&&_eu2.role!=='mgr'){
+      var _h=p2(Math.floor(tSec/3600)),_m=p2(Math.floor(tSec%3600/60));
+      tgAlert('⏹','Ish tugadi',_eu2.name+' ish tugatdi\nVaqt: '+_h+':'+_m+'\nCall: '+(getEmp()?getEmp().calls:0)+' ta');
+      TIME_LOG.unshift({uid:_eu2.uid,name:_eu2.short,type:'out',time:nowT(),date:nowD(),worked:_h+':'+_m});
+    }};
+  var tc=g('t-c');if(tc)tc.onclick=function(){tState='active';tInt=setInterval(function(){tSec++;renderTimer(wrap);},1000);renderTimer(wrap);toast('Davom etildi','ok');
+    if(curUser&&curUser.role!=='mgr')TIME_LOG.unshift({uid:curUser.uid,name:curUser.short,type:'cont',time:nowT(),date:nowD()});};
+}
+
+// =====================================================
+// EMP SCREEN
+// =====================================================
+var ePage='home', openCC=null;
+
+function initEmp(){ePage='home';goEPage('home');}
+function goEPage(p){
+  ePage=p;openCC=null;
+  var pages=['home','crm','kpi','tasks','report','chat'];
+  for(var i=0;i<pages.length;i++){var el=g('ep-'+pages[i]);if(el)el.style.display=pages[i]===p?'block':'none';}
+  var bnis=document.querySelectorAll('#e-bnav .bni');
+  for(var i=0;i<bnis.length;i++)bnis[i].classList.toggle('on',bnis[i].getAttribute('data-ep')===p);
+  var sc=g('e-scroll');if(sc)sc.scrollTop=0;
+  if(p==='home')renderEHome();
+  else if(p==='crm')renderECRM();
+  else if(p==='kpi')renderEKPI();
+  else if(p==='tasks')renderETasks();
+  else if(p==='report')renderEReport();
+  else if(p==='chat')renderChatList('emp');
+}
+
+// HOME
+function renderEHome(){
+  var el=g('ep-home');if(!el)return;
+  var e=getEmp();if(!e)return;
+  var html='<div style="height:14px"></div>';
+  // Timer
+  html+='<div id="timer-wrap"></div>';
+  // Streak
+  if(e.streak>=2){
+    html+='<div class="streak"><div class="streak-fire">🔥</div>'+
+      '<div><div class="streak-num">'+e.streak+' kun</div><div class="streak-lbl">Ketma-ket maqsad bajaryapsiz</div></div></div>';
+  }
+  // Stats + alerts
+  if(e.dept==='und'){
+    var ds=e.debtors||[];
+    var totD=ds.reduce(function(s,d){return s+d.debt;},0);
+    var totC=ds.reduce(function(s,d){return s+d.paid;},0);
+    var pct=totD>0?Math.round(totC/totD*100):0;
+    var pc=pct>=70?'var(--g1)':pct>=40?'var(--y1)':'var(--r1)';
+    // Follow-up alert
+    var fu=ds.filter(function(d){return d.fu&&d.fu<=TODAY&&d.st!=='paid';});
+    if(fu.length){
+      html+='<div style="padding:0 16px 2px"><div class="alert al-danger">'+
+        '<div class="al-ico">⚠️</div>'+
+        '<div><div class="al-title">'+fu.length+' ta follow-up bugun!</div>'+
+          '<div class="al-text">'+fu.map(function(d){return d.n;}).join(', ')+'</div></div></div></div>';
+    }
+    // Call motivation
+    var cp=Math.round(e.calls/CFG.callPlan*100);
+    var cls=cp>=100?'al-success':cp>=70?'al-info':'al-warn';
+    var ico=cp>=100?'🏆':cp>=70?'💪':'📞';
+    var ctxt=cp>=100?'Call reja bajarildi!':e.calls+'/'+CFG.callPlan+' call — yana '+(CFG.callPlan-e.calls)+' ta kerak';
+    html+='<div style="padding:0 16px 2px"><div class="alert '+cls+'"><div class="al-ico">'+ico+'</div><div class="al-title">'+ctxt+'</div></div></div>';
+    // Stats
+    html+='<div class="stat-grid g4"><div class="stat"><div class="stat-v" style="color:var(--r1)">'+fM(totD)+'</div><div class="stat-l">Qarz</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--g1)">'+fM(totC)+'</div><div class="stat-l">Undirildi</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--y1)">'+fM(totD-totC)+'</div><div class="stat-l">Qoldi</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:'+pc+'">'+pct+'%</div><div class="stat-l">Foiz</div></div></div>';
+  } else {
+    var cs=e.clients||[];
+    var won=cs.filter(function(c){return c.st==='won';});
+    var fu2=cs.filter(function(c){return c.fu&&c.fu<=TODAY&&c.st!=='won'&&c.st!=='lost';});
+    var cp2=Math.round(e.calls/CFG.callPlan*100);
+    var cls2=cp2>=100?'al-success':cp2>=70?'al-info':'al-warn';
+    var ico2=cp2>=100?'🏆':cp2>=70?'💪':'📞';
+    var ct2=cp2>=100?'Call reja bajarildi!':e.calls+'/'+CFG.callPlan+' call — yana '+(CFG.callPlan-e.calls)+' ta';
+    if(fu2.length){
+      html+='<div style="padding:0 16px 2px"><div class="alert al-warn">'+
+        '<div class="al-ico">📅</div>'+
+        '<div><div class="al-title">'+fu2.length+' ta follow-up bugun!</div>'+
+          '<div class="al-text">'+fu2.map(function(c){return c.n;}).join(', ')+'</div></div></div></div>';
+    }
+    html+='<div style="padding:0 16px 2px"><div class="alert '+cls2+'"><div class="al-ico">'+ico2+'</div><div class="al-title">'+ct2+'</div></div></div>';
+    html+='<div class="stat-grid g4"><div class="stat"><div class="stat-v" style="color:var(--b1)">'+e.calls+'</div><div class="stat-l">Call</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--g1)">'+won.length+'</div><div class="stat-l">Shartnoma</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--y1)">'+cs.length+'</div><div class="stat-l">Lead</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--p1)">'+e.kpi+'%</div><div class="stat-l">KPI</div></div></div>';
+  }
+  // Mini leaderboard
+  var srt=EMPS.slice().sort(function(a,b){return b.calls-a.calls;});
+  var myR=srt.findIndex(function(x){return x.id===curEid;});
+  html+='<div class="mlb"><div class="mlb-title">Bugungi reyting — Call 📊</div>';
+  var medals=['🥇','🥈','🥉'];
+  for(var i=0;i<srt.length;i++){
+    var isMe=srt[i].id===curEid;
+    html+='<div class="mlb-row'+(isMe?' mlb-me':'')+'">'+
+      '<div class="mlb-medal">'+medals[i]+'</div>'+
+      '<div class="av" style="width:26px;height:26px;background:'+srt[i].color+'22;color:'+srt[i].color+';font-size:10px;font-weight:800;border-radius:8px;display:flex;align-items:center;justify-content:center">'+srt[i].ini+'</div>'+
+      '<div class="mlb-name flex-1">'+srt[i].name.split(' ')[0]+(isMe?' <span style="color:var(--bl);font-size:10px">(Sen)</span>':'')+'</div>'+
+      '<div class="mlb-val" style="color:'+srt[i].color+'">'+srt[i].calls+'</div>'+
+    '</div>';
+  }
+  if(myR>0){
+    var diff=srt[myR-1].calls-srt[myR].calls;
+    if(diff>0)html+='<div class="mlb-ahead">⚡ '+srt[myR-1].name.split(' ')[0]+'dan '+diff+' ta call orqadasiz!</div>';
+  }
+  html+='</div>';
+  // Tasks
+  var myT=TASKS.filter(function(t){return t.eid===curEid&&!t.done;}).slice(0,3);
+  if(myT.length){
+    html+='<div style="padding:0 16px"><div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Vazifalarim</div>';
+    for(var i=0;i<myT.length;i++){
+      var t=myT[i];var pc3=t.pri==='high'?'#ff4466':t.pri==='mid'?'#ffb822':'#00e5a0';
+      html+='<div class="task-item" data-tid="'+t.id+'"><div class="task-check"></div>'+
+        '<div><div class="task-text">'+t.txt+'</div>'+
+          '<div class="task-meta"><span class="pill" style="background:'+pc3+'15;color:'+pc3+'">'+(t.pri==='high'?'Yuqori':t.pri==='mid'?"O'rta":'Past')+'</span>'+
+            '<span style="font-size:10px;color:var(--t2)">'+t.dl+'</span></div></div></div>';
+    }
+    html+='</div>';
+  }
+  html+='<div style="height:20px"></div>';
+  el.innerHTML=html;
+  renderTimer('timer-wrap');
+}
+
+// CRM
+var eCRMFilter='all', eCRMSearch='';
+function renderECRM(){
+  var el=g('ep-crm');if(!el)return;
+  var e=getEmp();if(!e)return;
+  if(e.dept==='und')renderUndCRM(el,e);
+  else renderSavdoCRM(el,e);
+}
+
+// ── UNDIRUVCHI CRM ──
+function renderUndCRM(el,e){
+  var ds=e.debtors||[];
+  var totD=ds.reduce(function(s,d){return s+d.debt;},0);
+  var totC=ds.reduce(function(s,d){return s+d.paid;},0);
+  var pct=totD>0?Math.round(totC/totD*100):0;
+  var pc=pct>=70?'#00e5a0':pct>=40?'#ffb822':'#ff4466';
+  var html='<div class="hero hero-red">'+
+    '<div class="hero-lbl">MENING UNDIRUV HISOBIM</div>'+
+    '<div class="hero-val">'+fM(totD-totC)+'</div>'+
+    '<div class="hero-sub">Qolgan qarz</div>'+
+    '<div class="hero-row">'+
+      '<div class="hc"><div class="hcv">'+fM(totD)+'</div><div class="hcl">Jami</div></div>'+
+      '<div class="hc"><div class="hcv">'+fM(totC)+'</div><div class="hcl">Undirildi</div></div>'+
+      '<div class="hc"><div class="hcv" style="color:'+pc+'">'+pct+'%</div><div class="hcl">Foiz</div></div>'+
+    '</div></div>';
+  // Search
+  html+='<div class="search-box"><span class="search-ico">🔍</span><input id="und-srch" placeholder="Ismi yoki telefon..." value="'+eCRMSearch+'"></div>';
+  // Filters
+  html+='<div class="filter-row">'+
+    ['all','unpaid','partial','paid','court'].map(function(f){
+      var ls={all:'Barchasi',unpaid:"To'lanmagan",partial:'Qisman',paid:"To'langan",court:'Sud'};
+      return '<div class="fp'+(eCRMFilter===f?' on':'')+'" data-uf="'+f+'">'+ls[f]+'</div>';
+    }).join('')+'</div>';
+  var srch=eCRMSearch.toLowerCase();
+  var list=ds.filter(function(d){
+    return (eCRMFilter==='all'||d.st===eCRMFilter)&&
+      (!srch||d.n.toLowerCase().indexOf(srch)>-1||d.phone.indexOf(srch)>-1);
+  });
+  html+='<div class="flex between" style="padding:4px 16px 8px">'+
+    '<span style="font-size:13px;font-weight:700">Qarzdorlar ('+list.length+')</span>'+
+    '<button class="btn-sm bs-red" id="add-d-btn">+ Qo\'shish</button>'+
+  '</div>';
+  html+='<div style="padding:0 16px">';
+  for(var i=0;i<list.length;i++)html+=dCard(list[i],e.id);
+  if(!list.length)html+='<div style="text-align:center;padding:32px;color:var(--t2)">Topilmadi</div>';
+  html+='</div><div style="height:20px"></div>';
+  el.innerHTML=html;
+  var si=g('und-srch');if(si)si.oninput=function(){eCRMSearch=this.value;renderUndCRM(el,e);};
+  var ab=g('add-d-btn');if(ab)ab.onclick=function(){openClientModal('und',0,e.id);};
+}
+
+// DEBTOR CARD
+function dCard(d,eid){
+  var isOpen=openCC===d.id;
+  var pct=d.debt>0?Math.round(d.paid/d.debt*100):100;
+  var pc=pct>=70?'#00e5a0':pct>=40?'#ffb822':'#ff4466';
+  var schedBadge='';
+  if(d.sch&&d.sch.rows){
+    var pc2=d.sch.rows.filter(function(r){return r.paid;}).length;
+    var late=d.sch.rows.filter(function(r){return !r.paid&&r.d<TODAY;}).length;
+    schedBadge='<span class="pill '+(late?'pill-red':'pill-blue')+'">📅 '+pc2+'/'+d.sch.rows.length+(late?' ⚠️ '+late:'')+' </span>';
+  }
+  return '<div class="dcard'+(isOpen?' open':'')+'" id="dc'+d.id+'">'+
+    '<div class="dcard-head" data-tdc="'+d.id+'">'+
+      '<div class="dcard-av" style="background:rgba(255,68,102,.12);color:#ff4466">'+d.n[0]+'</div>'+
+      '<div class="dcard-info">'+
+        '<div class="dcard-name">'+d.n+(d.co?' <span style="font-size:10px;color:var(--t2)">'+d.co+'</span>':'')+' </div>'+
+        '<div class="dcard-phone">'+d.phone+'</div>'+
+        '<div class="dcard-tags">'+stPill(DEBT_ST,d.st)+(d.fu?fuBadge(d.fu):'')+schedBadge+'</div>'+
+      '</div>'+
+      '<div class="dcard-right">'+
+        '<div class="dcard-debt">'+fM(d.debt)+'</div>'+
+        '<div class="dcard-paid">+'+fM(d.paid)+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="dcard-body'+(isOpen?' show':'')+'" id="dcb'+d.id+'">'+
+      '<div style="padding:10px 13px 4px">'+
+        '<div class="pbar"><div class="pbar-f" style="width:'+pct+'%;background:'+pc+'"></div></div>'+
+        '<div style="font-size:10px;color:var(--t2);margin-bottom:4px">'+fM(d.paid)+' / '+fM(d.debt)+' ('+pct+'%)</div>'+
+      '</div>'+
+      '<div class="dcard-acts">'+
+        '<a href="tel:'+d.phone+'" class="btn-sm bs-blue" style="text-decoration:none" data-call-id="'+d.id+'" data-call-eid="'+eid+'" data-call-name="'+d.n+'" data-call-phone="'+d.phone+'">📞 Call</a>'+
+        '<a href="https://wa.me/'+d.phone.replace(/[^0-9]/g,'')+'" class="btn-sm bs-green" style="text-decoration:none" target="_blank">💬 WA</a>'+
+        '<button class="btn-sm bs-yellow" data-da="status" data-cid="'+d.id+'" data-eid="'+eid+'">Holat</button>'+
+        '<button class="btn-sm bs-purple" data-da="note" data-cid="'+d.id+'" data-eid="'+eid+'">Eslatma</button>'+
+        '<button class="btn-sm bs-cyan" data-da="sched" data-cid="'+d.id+'" data-eid="'+eid+'">📅 Grafik</button>'+
+        '<button class="btn-sm bs-green" data-da="pay" data-cid="'+d.id+'" data-eid="'+eid+'">💰 To\'lov</button>'+
+        '<button class="btn-sm bs-gray" data-da="edit" data-cid="'+d.id+'" data-eid="'+eid+'">✏️</button>'+
+      '</div>'+
+      (d.notes.length?'<div class="dcard-notes">'+d.notes.slice(0,3).map(function(n){return '<div class="note-row"><span>📝</span><span>'+n+'</span></div>';}).join('')+'</div>':'')+
+    '</div>'+
+  '</div>';
+}
+
+// ── SOTUVCHI CRM — KANBAN ──
+function renderSavdoCRM(el,e){
+  var cs=e.clients||[];
+  var wonS=cs.filter(function(c){return c.st==='won';}).reduce(function(s,c){return s+c.sum;},0);
+  var html='<div class="hero hero-blue">'+
+    '<div class="hero-lbl">MENING PIPELINE</div>'+
+    '<div class="hero-val">'+fM(wonS)+'</div>'+
+    '<div class="hero-sub">Shartnomalar summasi</div>'+
+    '<div class="hero-row">'+
+      '<div class="hc"><div class="hcv">'+cs.length+'</div><div class="hcl">Lead</div></div>'+
+      '<div class="hc"><div class="hcv">'+cs.filter(function(c){return c.st==='won';}).length+'</div><div class="hcl">Shartnoma</div></div>'+
+      '<div class="hc"><div class="hcv">'+e.kpi+'%</div><div class="hcl">KPI</div></div>'+
+    '</div></div>';
+  html+='<div class="flex between" style="padding:4px 16px 8px">'+
+    '<span style="font-size:13px;font-weight:700">Pipeline</span>'+
+    '<button class="btn-sm bs-green" id="add-c-btn">+ Yangi lead</button>'+
+  '</div>';
+  // Kanban board
+  var stages=[
+    {v:'new',l:'Yangi',c:'#ffb822'},
+    {v:'contact',l:'Aloqada',c:'#6b85ff'},
+    {v:'negotiate',l:'Muzokara',c:'#a855f7'},
+    {v:'won',l:'Yutildi',c:'#00e5a0'},
+    {v:'lost',l:'Yutqizildi',c:'#ff4466'}
+  ];
+  html+='<div class="kanban-wrap"><div class="kanban">';
+  for(var i=0;i<stages.length;i++){
+    var st=stages[i];
+    var stCs=cs.filter(function(c){return c.st===st.v;});
+    var stSum=stCs.reduce(function(s,c){return s+c.sum;},0);
+    html+='<div class="kancol">'+
+      '<div class="kancol-hdr">'+
+        '<div class="kancol-dot" style="background:'+st.c+'"></div>'+
+        '<div class="kancol-name">'+st.l+'</div>'+
+        '<div class="kancol-cnt">'+stCs.length+'</div>'+
+        (stCs.length?'<div class="kancol-sum" style="color:'+st.c+'">'+fM(stSum)+'</div>':'')+
+      '</div>'+
+      '<div class="kancol-body">';
+    for(var j=0;j<stCs.length;j++){
+      var c=stCs[j];
+      html+='<div class="kan-card" data-ccid="'+c.id+'" style="border-left-color:'+st.c+'">'+
+        '<div class="kc-name">'+c.n+'</div>'+
+        (c.co?'<div class="kc-co">'+c.co+'</div>':'')+
+        '<div class="kc-sum" style="color:var(--y1)">'+fM(c.sum)+'</div>'+
+        '<div class="kc-foot">'+
+          '<span class="pill pill-gray">'+(SRC_ICO[c.src]||'')+'</span>'+
+          (c.fu?fuBadge(c.fu):'')+
+        '</div>'+
+      '</div>';
+    }
+    html+='<button class="kan-add" data-kadd="'+st.v+'" data-kadd-eid="'+e.id+'">+ Qo\'shish</button>';
+    html+='</div></div>';
+  }
+  html+='</div></div>';
+  // Also show list view with cards
+  html+='<div style="padding:4px 16px 8px;margin-top:6px"><div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px">Batafsil ro\'yxat</div></div>';
+  html+='<div style="padding:0 16px">';
+  for(var i=0;i<cs.length;i++)html+=cCard(cs[i],e.id);
+  html+='</div><div style="height:20px"></div>';
+  el.innerHTML=html;
+  var ac=g('add-c-btn');if(ac)ac.onclick=function(){openClientModal('savdo',0,e.id);};
+}
+
+// CLIENT CARD (list)
+function cCard(c,eid){
+  var isOpen=openCC===c.id;
+  var st=LEAD_ST.find(function(x){return x.v===c.st;})||LEAD_ST[0];
+  var seg=SEG[c.id]||'C';
+  var segC={A:'var(--g1)',B:'var(--y1)',C:'var(--t2)'};
+  var myOrds=ORDERS.filter(function(o){return o.cid===c.id;});
+  var lateOrds=myOrds.filter(function(o){
+    return o.status!=='done'&&o.status!=='cancel'&&o.date&&new Date(o.date)<new Date();
+  });
+  var lastCalls=CALL_LOG.filter(function(l){return l.clientName===c.n;});
+  var lastCallTxt=lastCalls.length?(lastCalls[0].time+' — '+(lastCalls[0].answered?'Gaplashdi':'Javob bermadi')):'Call yoq';
+  var waLink='https://wa.me/'+c.phone.replace(/[^0-9]/g,'');
+
+  var h='<div class="dcard'+(isOpen?' open':'')+(lateOrds.length?' dcard-late':'')+'" id="cc'+c.id+'">';
+
+  // Header
+  h+='<div class="dcard-head" data-tcc="'+c.id+'">';
+  h+='<div style="position:relative">';
+  h+='<div class="dcard-av" style="background:rgba(0,229,160,.12);color:#00e5a0;font-size:16px;font-weight:800">'+c.n[0]+'</div>';
+  h+='<div style="position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:'+segC[seg]+';border:2px solid var(--c1);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#000">'+seg+'</div>';
+  h+='</div>';
+  h+='<div class="dcard-info" style="flex:1">';
+  h+='<div class="dcard-name">'+c.n+(c.co?' <span style="font-size:10px;color:var(--t2)">'+c.co+'</span>':'')+
+    (lateOrds.length?' <span style="font-size:9px;background:rgba(255,68,102,.15);color:var(--r1);padding:2px 5px;border-radius:4px;font-weight:700">'+lateOrds.length+' kechikdi</span>':'')+
+  '</div>';
+  h+='<div style="font-size:11px;color:var(--t2);margin-top:1px">'+c.phone+'</div>';
+  h+='<div class="dcard-tags" style="margin-top:4px">'+stPill(LEAD_ST,c.st)+
+    (myOrds.length?' <span class="pill pill-blue">'+myOrds.length+' buyurtma</span>':'')+
+    (c.fu?fuBadge(c.fu):'')+
+  '</div>';
+  h+='<div style="font-size:10px;color:var(--t2);margin-top:3px">📞 '+lastCallTxt+'</div>';
+  h+='</div>';
+  h+='<div style="text-align:right">';
+  h+='<div style="font-size:15px;font-weight:900;color:var(--y1)">'+fM(c.sum)+'</div>';
+  h+='<div style="font-size:10px;color:var(--t2);margin-top:2px">'+st.l+'</div>';
+  h+='</div></div>';
+
+  // Body
+  h+='<div class="dcard-body'+(isOpen?' show':'')+'" id="ccb'+c.id+'">';
+
+  // Amallar qator 1
+  h+='<div class="dcard-acts">';
+  h+='<a href="tel:'+c.phone+'" class="btn-sm bs-blue" style="text-decoration:none;flex:1"'+
+    ' data-call-id="'+c.id+'" data-call-eid="'+eid+'" data-call-name="'+c.n+'" data-call-phone="'+c.phone+'">📞 Call</a>';
+  h+='<a href="'+waLink+'" class="btn-sm bs-green" style="text-decoration:none;flex:1" target="_blank">💬 WA</a>';
+  h+='</div>';
+
+  // Amallar qator 2
+  h+='<div class="dcard-acts" style="margin-top:6px">';
+  h+='<button class="btn-sm bs-yellow" style="flex:1" data-ca="status" data-cid="'+c.id+'" data-eid="'+eid+'">Bosqich</button>';
+  h+='<button class="btn-sm bs-purple" style="flex:1" data-ca="note" data-cid="'+c.id+'" data-eid="'+eid+'">Eslatma</button>';
+  h+='<button class="btn-sm bs-cyan" style="flex:1" data-ca="360" data-cid="'+c.id+'" data-eid="'+eid+'">360</button>';
+  h+='</div>';
+
+  // Amallar qator 3
+  h+='<div class="dcard-acts" style="margin-top:6px">';
+  h+='<button class="btn-sm bs-green" style="flex:1" data-ca="order" data-cid="'+c.id+'" data-eid="'+eid+'">+ Buyurtma</button>';
+  h+='<button class="btn-sm bs-gray" style="flex:1" data-ca="edit" data-cid="'+c.id+'" data-eid="'+eid+'">Tahrir</button>';
+  h+='</div>';
+
+  // Buyurtmalar
+  if(myOrds.length){
+    h+='<div style="margin-top:10px;font-size:11px;font-weight:700;color:var(--t2);margin-bottom:6px">BUYURTMALAR</div>';
+    var stL={new:'Yangi',process:'Jarayonda',delivery:'Yetkazilmoqda',done:'Yetkazildi',cancel:'Bekor'};
+    var stC={new:'var(--bl)',process:'var(--y1)',delivery:'var(--p1)',done:'var(--g1)',cancel:'var(--r1)'};
+    for(var oi=0;oi<Math.min(myOrds.length,3);oi++){
+      var o=myOrds[oi];
+      var isLate=o.status!=='done'&&o.status!=='cancel'&&o.date&&new Date(o.date)<new Date();
+      h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--c2);border-radius:10px;margin-bottom:5px;border-left:3px solid '+(isLate?'var(--r1)':'var(--g1)')+'">';
+      h+='<div style="flex:1"><div style="font-size:12px;font-weight:700">'+o.product+'</div>';
+      h+='<div style="font-size:10px;color:var(--t2)">'+fM(o.price*o.qty)+(o.date?' · '+o.date:'')+(isLate?' ⚠️':'')+' </div></div>';
+      h+='<span style="font-size:11px;font-weight:700;color:'+(isLate?'var(--r1)':stC[o.status]||'var(--bl)')+'">'+stL[o.status]+'</span>';
+      h+='</div>';
+    }
+  }
+
+  // Izohlar
+  if(c.notes&&c.notes.length){
+    h+='<div class="dcard-notes" style="margin-top:8px">';
+    for(var ni=0;ni<Math.min(c.notes.length,2);ni++){
+      h+='<div class="note-row"><span>📝</span><span>'+c.notes[ni]+'</span></div>';
+    }
+    h+='</div>';
+  }
+
+  h+='</div></div>';
+  return h;
+}
+function renderEKPI(){
+  var el=g('ep-kpi');if(!el)return;
+  var e=getEmp();if(!e)return;
+  var kc=e.kpi>=100?'#00e5a0':e.kpi>=70?'#ffb822':'#ff4466';
+  // SVG ring
+  var r=54,circ=2*Math.PI*r,prog=Math.min(e.kpi/100,1)*circ;
+  var html='<div style="height:14px"></div>';
+  html+='<div class="kpi-wrap">'+
+    '<div class="kpi-ring">'+
+      '<svg width="130" height="130" viewBox="0 0 130 130">'+
+        '<circle cx="65" cy="65" r="54" fill="none" stroke="var(--c3)" stroke-width="10"/>'+
+        '<circle cx="65" cy="65" r="54" fill="none" stroke="'+kc+'" stroke-width="10" stroke-linecap="round"'+
+          ' stroke-dasharray="'+prog.toFixed(1)+' '+circ.toFixed(1)+'" style="filter:drop-shadow(0 0 8px '+kc+')"/>'+
+      '</svg>'+
+      '<div class="kpi-inner">'+
+        '<div class="kpi-pct" style="color:'+kc+'">'+e.kpi+'%</div>'+
+        '<div class="kpi-sub">KPI</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="font-size:14px;font-weight:700;color:'+kc+';margin-top:6px">'+(e.kpi>=100?"Maqsad bajarildi! 🏆":e.kpi>=70?"Yaxshi ketayapti 💪":"Ko'proq harakat kerak 📈")+'</div>'+
+  '</div>';
+  // Bars
+  var items=[];
+  if(e.dept==='und'){
+    var ds=e.debtors||[];
+    var totD=ds.reduce(function(s,d){return s+d.debt;},0);
+    var totC=ds.reduce(function(s,d){return s+d.paid;},0);
+    var pct=totD>0?Math.round(totC/totD*100):0;
+    items=[
+      {l:'Undiruv foizi',v:pct+'%',p:pct},
+      {l:"Qo'ngiroqlar",v:e.calls+'/'+CFG.callPlan,p:Math.min(Math.round(e.calls/CFG.callPlan*100),100)},
+      {l:"To'liq to'langan",v:ds.filter(function(d){return d.st==='paid';}).length+'/'+ds.length,p:ds.length?Math.round(ds.filter(function(d){return d.st==='paid';}).length/ds.length*100):0}
+    ];
+  } else {
+    var cs=e.clients||[];
+    items=[
+      {l:"Qo'ngiroqlar",v:e.calls+'/'+CFG.callPlan,p:Math.min(Math.round(e.calls/CFG.callPlan*100),100)},
+      {l:'Lead',v:cs.length+'/5',p:Math.min(Math.round(cs.length/5*100),100)},
+      {l:'Shartnoma',v:cs.filter(function(c){return c.st==='won';}).length+'/3',p:Math.min(Math.round(cs.filter(function(c){return c.st==='won';}).length/3*100),100)}
+    ];
+  }
+  html+='<div style="padding:0 16px">';
+  for(var i=0;i<items.length;i++){
+    var it=items[i];var ic=it.p>=100?'#00e5a0':it.p>=70?'#ffb822':'#ff4466';
+    html+='<div class="kpi-row">'+
+      '<div class="kpi-top"><span class="kpi-lbl">'+it.l+'</span><span class="kpi-val" style="color:'+ic+'">'+it.v+'</span></div>'+
+      '<div class="pbar"><div class="pbar-f" style="width:'+it.p+'%;background:'+ic+'"></div></div>'+
+    '</div>';
+  }
+  var sal=calcSal(e);
+  html+='<div class="card" style="margin-top:4px">'+
+    '<div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Bu oylik taxminiy maosh</div>'+
+    '<div style="font-size:26px;font-weight:900;color:var(--g1)">'+fM(sal)+'</div>'+
+    '<div style="font-size:11px;color:var(--t2);margin-top:5px">Base: '+fM(e.base)+(e.kpi>=100?' + KPI bonus: '+fK(CFG.kpiBonus)+'K':'')+'</div>'+
+  '</div></div><div style="height:20px"></div>';
+  el.innerHTML=html;
+}
+
+// TASKS
+function renderETasks(){
+  var el=g('ep-tasks');if(!el)return;
+  var mine=TASKS.filter(function(t){return t.eid===curEid;});
+  var html='<div style="height:14px"></div><div style="padding:0 16px"><div style="font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:14px">Vazifalarim</div>';
+  var active=mine.filter(function(t){return !t.done;});
+  var done=mine.filter(function(t){return t.done;});
+  if(!mine.length)html+='<div style="text-align:center;padding:40px;color:var(--t2)">Hozircha vazifa yoq</div>';
+  for(var i=0;i<active.length;i++){
+    var t=active[i];var pc=t.pri==='high'?'#ff4466':t.pri==='mid'?'#ffb822':'#00e5a0';
+    html+='<div class="task-item" data-tid="'+t.id+'"><div class="task-check"></div>'+
+      '<div><div class="task-text">'+t.txt+'</div>'+
+        '<div class="task-meta"><span class="pill" style="background:'+pc+'15;color:'+pc+'">'+(t.pri==='high'?'Yuqori':t.pri==='mid'?"O'rta":'Past')+'</span>'+
+          '<span style="font-size:10px;color:var(--t2)">'+t.dl+'</span></div></div></div>';
+  }
+  if(done.length){
+    html+='<div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 8px">Bajarildi ('+done.length+')</div>';
+    for(var i=0;i<done.length;i++){
+      var t=done[i];
+      html+='<div class="task-item done" data-tid="'+t.id+'"><div class="task-check" style="background:var(--g1);border-color:var(--g1);color:#000">✓</div>'+
+        '<div class="task-text">'+t.txt+'</div></div>';
+    }
+  }
+  html+='</div><div style="height:20px"></div>';
+  el.innerHTML=html;
+}
+
+// REPORT
+function renderEReport(){
+  var el=g('ep-report');if(!el)return;
+  var e=getEmp();if(!e)return;
+  var html='<div style="height:14px"></div><div style="padding:0 16px">'+
+    '<div style="font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:14px">Kunlik Hisobot</div>';
+  if(e.repSent){
+    html+='<div class="alert al-success"><div class="al-ico">✅</div>'+
+      '<div><div class="al-title">Hisobot yuborildi!</div><div class="al-text">Rahmat. Ertaga ham kutiladi.</div></div></div>';
+  }
+  html+='<div class="card-sm" style="margin-bottom:10px">'+
+    '<div style="font-size:11px;color:var(--y1);font-weight:700;margin-bottom:8px">✅ Bugun nima qildim?</div>'+
+    '<textarea class="inp" id="r-done" rows="3" placeholder="Masalan: 22 call qildim, Hamid bilan shartnoma imzoladim..."></textarea>'+
+  '</div>';
+  html+='<div class="card-sm" style="margin-bottom:10px">'+
+    '<div style="font-size:11px;color:var(--bl);font-weight:700;margin-bottom:8px">📋 Ertaga rejaim</div>'+
+    '<textarea class="inp" id="r-plan" rows="2" placeholder="Masalan: Dilnoza bilan muzokara, 5 yangi lead..."></textarea>'+
+  '</div>';
+  html+='<div class="card-sm" style="margin-bottom:14px">'+
+    '<div style="font-size:11px;color:var(--r1);font-weight:700;margin-bottom:8px">⚠️ Muammo / Yordam kerak?</div>'+
+    '<textarea class="inp" id="r-issue" rows="2" placeholder="(ixtiyoriy)"></textarea>'+
+  '</div>';
+  html+='<button class="btn btn-primary" id="rep-send">📤 Menejrga yuborish</button>';
+  // Stats today
+  html+='<div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px">Bugungi natijalar</div>';
+  if(e.dept==='und'){
+    var ds=e.debtors||[];
+    var tot=ds.reduce(function(s,d){return s+d.debt;},0);
+    var col=ds.reduce(function(s,d){return s+d.paid;},0);
+    html+='<div class="stat-grid g4"><div class="stat"><div class="stat-v" style="color:var(--b1)">'+e.calls+'</div><div class="stat-l">Call</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--g1)">'+fM(col)+'</div><div class="stat-l">Undirildi</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--p1)">'+e.kpi+'%</div><div class="stat-l">KPI</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--y1)">'+fM(calcSal(e))+'</div><div class="stat-l">Maosh</div></div></div>';
+  } else {
+    var cs=e.clients||[];
+    html+='<div class="stat-grid g4"><div class="stat"><div class="stat-v" style="color:var(--b1)">'+e.calls+'</div><div class="stat-l">Call</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--g1)">'+cs.filter(function(c){return c.st==='won';}).length+'</div><div class="stat-l">Shartnoma</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--p1)">'+e.kpi+'%</div><div class="stat-l">KPI</div></div>'+
+      '<div class="stat"><div class="stat-v" style="color:var(--y1)">'+fM(calcSal(e))+'</div><div class="stat-l">Maosh</div></div></div>';
+  }
+  html+='</div><div style="height:20px"></div>';
+  el.innerHTML=html;
+  var rs=g('rep-send');
+  if(rs)rs.onclick=function(){
+    var done=g('r-done')?g('r-done').value.trim():'';
+    if(!done){toast("Bugun nima qilganingizni yozing!",'err');return;}
+    var plan=g('r-plan')?g('r-plan').value.trim():'';
+    var msg=e.name+': '+done+(plan?' | Erta: '+plan:'');
+    GRP.push({uid:curUser.uid,name:curUser.short,ini:curUser.ini,c:curUser.color,txt:'📊 '+msg,tm:nowT()});
+    e.repSent=true;e.streak=(e.streak||0)+1;
+    toast('Hisobot yuborildi!','ok');
+    tgAlert('📊','Kunlik hisobot',e.name+'\n'+msg);
+    renderEReport();
+  };
+}
+
+// =====================================================
+// CHAT
+// =====================================================
+var convWith=null,convType='group';
+
+function renderChatList(role){
+  var cId=role==='emp'?'ep-chat':'mp-chat';
+  var el=g(cId);if(!el)return;
+  var myUid=curUser?curUser.uid:'';
+  var html='<div style="height:14px"></div><div style="padding:0 16px">'+
+    '<div style="font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:14px">Chat</div>';
+  // Group
+  var lastG=GRP.length?GRP[GRP.length-1]:null;
+  html+='<div class="dcard" style="margin-bottom:8px;cursor:pointer" data-chto="__group__" data-chrole="'+role+'">'+
+    '<div class="dcard-head">'+
+      '<div class="dcard-av" style="background:rgba(79,110,247,.15);font-size:18px">👥</div>'+
+      '<div class="dcard-info">'+
+        '<div class="dcard-name">Guruh Chat</div>'+
+        '<div class="dcard-phone">'+(lastG?lastG.name+': '+lastG.txt.slice(0,28):'Xabar yoq')+'</div>'+
+      '</div>'+
+      '<span style="color:var(--t2);font-size:20px">›</span>'+
+    '</div></div>';
+  html+='<div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 8px">Shaxsiy xabarlar</div>';
+  var uids=Object.keys(USERS);
+  for(var i=0;i<uids.length;i++){
+    if(uids[i]===myUid)continue;
+    var u=USERS[uids[i]];
+    var key=dmKey(myUid,uids[i]);
+    var msgs=DM[key]||[];
+    var unread=msgs.filter(function(m){return m.to===myUid&&!m.read;}).length;
+    var last=msgs.length?msgs[msgs.length-1]:null;
+    html+='<div class="dcard" style="margin-bottom:8px;cursor:pointer" data-chto="'+uids[i]+'" data-chrole="'+role+'">'+
+      '<div class="dcard-head">'+
+        '<div class="dcard-av" style="background:'+u.color+'22;color:'+u.color+'">'+u.ini+'</div>'+
+        '<div class="dcard-info">'+
+          '<div class="dcard-name">'+u.name+'</div>'+
+          '<div class="dcard-phone">'+(last?last.txt.slice(0,30):'Xabar yoq')+'</div>'+
+        '</div>'+
+        (unread?'<div style="min-width:20px;height:20px;background:var(--r1);color:#fff;border-radius:10px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px">'+unread+'</div>':'<span style="color:var(--t2)">›</span>')+
+      '</div></div>';
+  }
+  html+='</div><div style="height:20px"></div>';
+  el.innerHTML=html;
+}
+
+function openChatConv(toUid,role){
+  convWith=toUid;convType=toUid==='__group__'?'group':'dm';
+  var myUid=curUser?curUser.uid:'';
+  var nm=toUid==='__group__'?'Guruh Chat':(USERS[toUid]?USERS[toUid].name:'?');
+  var clr=toUid==='__group__'?'#4f6ef7':(USERS[toUid]?USERS[toUid].color:'#888');
+  var ini=toUid==='__group__'?'👥':(USERS[toUid]?USERS[toUid].ini:'?');
+  var av=g('conv-av');if(av){av.textContent=ini;av.style.background=clr+'22';av.style.color=clr;}
+  var cn=g('conv-name');if(cn)cn.textContent=nm;
+  var co=g('conv-online');if(co)co.textContent=convType==='group'?'Guruh · '+Object.keys(USERS).length+' kishi':'Online';
+  if(convType==='dm'){
+    var key=dmKey(myUid,toUid);
+    var msgs=DM[key]||[];
+    for(var i=0;i<msgs.length;i++){if(msgs[i].to===myUid)msgs[i].read=true;}
+  }
+  renderConvMsgs();
+  openOv('chat');
+  // Refresh list
+  if(role==='emp'&&ePage==='chat')renderChatList('emp');
+  if(role==='mgr'&&mPage==='chat')renderChatList('mgr');
+}
+
+function renderConvMsgs(){
+  var el=g('conv-msgs');if(!el)return;
+  var myUid=curUser?curUser.uid:'';
+  var msgs=convType==='group'?GRP:(DM[dmKey(myUid,convWith)]||[]);
+  if(!msgs.length){el.innerHTML='<div style="text-align:center;color:var(--t2);padding:24px;font-size:13px">Hali xabar yoq. Birinchi siz yozing! 💬</div>';return;}
+  el.innerHTML=msgs.map(function(m){
+    var isMe=convType==='group'?(m.uid===myUid):(m.from===myUid);
+    var name=convType==='group'?m.name:(USERS[m.from]?USERS[m.from].name:'?');
+    var color=convType==='group'?m.c:(USERS[m.from]?USERS[m.from].color:'#888');
+    var ini=convType==='group'?m.ini:(USERS[m.from]?USERS[m.from].ini:'?');
+    return '<div style="display:flex;gap:8px;margin-bottom:10px;flex-direction:'+(isMe?'row-reverse':'row')+'">'+
+      '<div style="width:28px;height:28px;border-radius:9px;background:'+color+'22;color:'+color+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0">'+ini+'</div>'+
+      '<div>'+(!isMe?'<div style="font-size:9px;color:var(--t2);margin-bottom:2px">'+name+'</div>':'')+
+        '<div style="max-width:230px;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.5;'+
+          (isMe?'background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border-top-right-radius:3px':'background:var(--c2);border:1px solid var(--c3);border-top-left-radius:3px')+'">'+
+          (convType==='group'?m.txt:m.txt)+
+          '<div style="font-size:9px;opacity:.4;margin-top:3px;text-align:right">'+(convType==='group'?m.tm:m.tm)+'</div>'+
+        '</div></div></div>';
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+function sendConvMsg(){
+  var inp=g('conv-inp');if(!inp||!inp.value.trim())return;
+  var txt=inp.value.trim();inp.value='';
+  var myUid=curUser.uid,now=nowT();
+  if(convType==='group'){
+    GRP.push({uid:myUid,name:curUser.short,ini:curUser.ini,c:curUser.color,txt:txt,tm:now});
+  } else {
+    var key=dmKey(myUid,convWith);
+    if(!DM[key])DM[key]=[];
+    DM[key].push({id:nDM++,from:myUid,to:convWith,txt:txt,tm:now,read:false});
+  }
+  renderConvMsgs();
+}
+
+// =====================================================
+// MENEJER EKRANI
+// =====================================================
+var mPage='dash';
+function initMgr(){mPage='dash';goMPage('dash');}
+function goMPage(p){
+  mPage=p;openCC=null;
+  var pages=['dash','xod','crm','tasks','chat','soz'];
+  for(var i=0;i<pages.length;i++){var el=g('mp-'+pages[i]);if(el)el.style.display=pages[i]===p?'block':'none';}
+  var bnis=document.querySelectorAll('#m-bnav .bni');
+  for(var i=0;i<bnis.length;i++)bnis[i].classList.toggle('on',bnis[i].getAttribute('data-mp')===p);
+  var sc=g('m-scroll');if(sc)sc.scrollTop=0;
+  if(p==='dash')renderMDash();
+  else if(p==='xod')renderMXod();
+  else if(p==='crm')renderMCRM();
+  else if(p==='tasks')renderMTasks();
+  else if(p==='chat')renderChatList('mgr');
+  else if(p==='soz')renderMSoz();
+}
+
+// MGR DASHBOARD
+function renderMDash(){
+  var el=g('mp-dash');if(!el)return;
+  var totCalls=EMPS.reduce(function(s,e){return s+e.calls;},0);
+  var avgKpi=Math.round(EMPS.reduce(function(s,e){return s+e.kpi;},0)/EMPS.length);
+  var totSal=EMPS.reduce(function(s,e){return s+calcSal(e);},0);
+  var und=EMPS.find(function(e){return e.dept==='und';});
+  var sav=EMPS.find(function(e){return e.dept==='savdo';});
+  var totD=und?und.debtors.reduce(function(s,d){return s+d.debt;},0):0;
+  var totC=und?und.debtors.reduce(function(s,d){return s+d.paid;},0):0;
+  var wonS=sav?sav.clients.filter(function(c){return c.st==='won';}).reduce(function(s,c){return s+c.sum;},0):0;
+  var html='<div style="height:14px"></div>';
+  html+='<div class="hero hero-blue">'+
+    '<div class="hero-lbl">BUGUNGI UMUMIY HOLAT</div>'+
+    '<div class="hero-val">'+totCalls+' call</div>'+
+    '<div class="hero-sub">Barcha xodimlar · '+new Date().toLocaleDateString('uz-UZ')+'</div>'+
+    '<div class="hero-row">'+
+      '<div class="hc"><div class="hcv">'+EMPS.filter(function(e){return e.status==='on';}).length+'/'+EMPS.length+'</div><div class="hcl">Online</div></div>'+
+      '<div class="hc"><div class="hcv">'+avgKpi+'%</div><div class="hcl">Avg KPI</div></div>'+
+      '<div class="hc"><div class="hcv">'+fM(totSal)+'</div><div class="hcl">Maosh fondi</div></div>'+
+    '</div></div>';
+  // Alerts
+  var noRep=EMPS.filter(function(e){return !e.repSent;});
+  var lowKpi=EMPS.filter(function(e){return e.kpi<50;});
+  if(noRep.length){
+    html+='<div style="padding:0 16px 2px"><div class="alert al-warn">'+
+      '<div class="al-ico">📝</div>'+
+      '<div><div class="al-title">Hisobot kutilmoqda</div><div class="al-text">'+noRep.map(function(e){return e.name.split(' ')[0];}).join(', ')+'</div></div>'+
+    '</div></div>';
+  }
+  if(lowKpi.length){
+    // TG alert bir marta (sahifa yuklanganda)
+    if(!window._kpiAlerted){
+      window._kpiAlerted=true;
+      tgAlert('⚠️','KPI OGOHLANTIRISH',lowKpi.map(function(e){return e.name+' — '+e.kpi+'%';}).join('\n'));
+    }
+    html+='<div style="padding:0 16px 2px"><div class="alert al-danger">'+
+      '<div class="al-ico">⚠️</div>'+
+      '<div><div class="al-title">KPI 50% dan past</div><div class="al-text">'+lowKpi.map(function(e){return e.name.split(' ')[0]+' ('+e.kpi+'%)';}).join(', ')+'</div></div>'+
+    '</div></div>';
+  }
+  // Two heroes
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 12px">'+
+    '<div class="hero hero-green" style="margin:0;padding:14px">'+
+      '<div class="hero-lbl">SAVDO</div>'+
+      '<div class="hero-val" style="font-size:22px">'+fM(wonS)+'</div>'+
+      '<div class="hero-sub">'+(sav?sav.kpi:'0')+'% KPI</div>'+
+    '</div>'+
+    '<div class="hero hero-red" style="margin:0;padding:14px">'+
+      '<div class="hero-lbl">UNDIRUV</div>'+
+      '<div class="hero-val" style="font-size:22px">'+(totD>0?Math.round(totC/totD*100):0)+'%</div>'+
+      '<div class="hero-sub">'+fM(totC)+'/'+fM(totD)+'</div>'+
+    '</div></div>';
+  // Employees
+  html+='<div style="padding:0 16px 8px;font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px">Xodimlar holati</div>';
+  html+='<div style="padding:0 16px">';
+  for(var i=0;i<EMPS.length;i++){
+    var e=EMPS[i];
+    var dotCl=e.status==='on'?'dot-green':e.status==='break'?'dot-yellow':'dot-red';
+    var kc=e.kpi>=100?'#00e5a0':e.kpi>=70?'#ffb822':'#ff4466';
+    html+='<div class="emp-card">'+
+      '<div class="emp-top">'+
+        '<div class="'+dotCl+'"></div>'+
+        '<div class="emp-av" style="background:'+e.color+'22;color:'+e.color+'">'+e.ini+'</div>'+
+        '<div style="flex:1"><div class="emp-name">'+e.name+'</div><div class="emp-pos">'+e.pos+' · '+e.calls+' call</div></div>'+
+        '<div><div class="emp-kpi" style="color:'+kc+'">'+e.kpi+'%</div><div class="emp-kpi-lbl">'+fM(calcSal(e))+'</div></div>'+
+      '</div>'+
+      '<div class="emp-actions">'+
+        '<button class="btn-sm bs-yellow" data-ma="status" data-eid="'+e.id+'">Holat</button>'+
+        '<button class="btn-sm bs-blue" data-ma="sal" data-eid="'+e.id+'">Maosh</button>'+
+        '<button class="btn-sm bs-purple" data-ma="rate" data-eid="'+e.id+'">Baho</button>'+
+        '<button class="btn-sm bs-cyan" data-ma="msg" data-eid="'+e.id+'">💬 SMS</button>'+
+        '<button class="btn-sm bs-purple" data-ma="report" data-eid="'+e.id+'">📊</button>'+
+        '<button class="btn-sm bs-gray" data-ma="edit" data-eid="'+e.id+'">✏️</button>'+
+      '</div>'+
+      (e.streak>=2?'<div style="font-size:11px;color:var(--y1);margin-top:8px;padding-top:8px;border-top:1px solid var(--c3)">🔥 '+e.streak+' kunlik streak!</div>':'')+
+    '</div>';
+  }
+  // Bugungi call jurnali
+  var tlog=CALL_LOG.filter(function(l){return l.date===nowD();});
+  if(tlog.length){
+    html+='<div style="padding:0 16px 8px;font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px">Bugungi calllar ('+tlog.length+')</div>';
+    html+='<div style="padding:0 16px">';
+    for(var tli=0;tli<Math.min(tlog.length,20);tli++){
+      var lr=tlog[tli];
+      var mico={positive:'😊',neutral:'😐',negative:'😤',later:'🔄'};
+      html+='<div style="display:flex;align-items:center;gap:8px;padding:9px;background:var(--c1);border:1px solid var(--c3);border-radius:12px;margin-bottom:6px">';
+      html+='<div style="font-size:18px">'+(lr.answered?'✅':'❌')+'</div>';
+      html+='<div style="flex:1"><div style="font-size:12px;font-weight:700">'+lr.clientName+'</div>';
+      html+='<div style="font-size:10px;color:var(--t2)">'+lr.empName+' · '+lr.time+'</div>';
+      if(lr.mood)html+='<div style="font-size:11px">'+(mico[lr.mood]||'')+'</div>';
+      if(lr.note)html+='<div style="font-size:11px;color:var(--t1)">'+lr.note+'</div>';
+      html+='</div><div style="font-size:10px;color:var(--t2)">'+lr.phone+'</div></div>';
+    }
+    html+='</div>';
+  }
+  html+='</div><div style="height:20px"></div>';
+  el.innerHTML=html;
+}
+
+// MGR XOD
+function renderMXod(){
+  var el=g('mp-xod');if(!el)return;
+  var html='<div style="height:14px"></div><div style="padding:0 16px">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'+
+      '<div style="font-size:22px;font-weight:900;letter-spacing:-.5px">Xodimlar</div>'+
+      '<button class="btn-sm bs-blue" id="add-e-btn">+ Qo\'shish</button>'+
+    '</div>';
+  for(var i=0;i<EMPS.length;i++){
+    var e=EMPS[i];
+    var dotCl=e.status==='on'?'dot-green':e.status==='break'?'dot-yellow':'dot-red';
+    var stLbl=e.status==='on'?'Online':e.status==='break'?'Tanaffus':'Offline';
+    var kc=e.kpi>=100?'#00e5a0':e.kpi>=70?'#ffb822':'#ff4466';
+    html+='<div class="emp-card">'+
+      '<div class="emp-top">'+
+        '<div class="'+dotCl+'"></div>'+
+        '<div class="emp-av" style="background:'+e.color+'22;color:'+e.color+'">'+e.ini+'</div>'+
+        '<div style="flex:1"><div class="emp-name">'+e.name+'</div>'+
+          '<div class="emp-pos">'+e.pos+' · '+stPill(EMP_ST,e.status)+'</div>'+
+        '</div>'+
+        '<div><div class="emp-kpi" style="color:'+kc+'">'+e.kpi+'%</div><div class="emp-kpi-lbl">'+fM(calcSal(e))+'</div></div>'+
+      '</div>'+
+      '<div class="emp-stats">'+
+        '<div class="emp-stat"><div class="es-v" style="color:var(--bl)">'+e.calls+'</div><div class="es-l">Call</div></div>'+
+        '<div class="emp-stat"><div class="es-v" style="color:var(--y1)">'+e.rating.toFixed(1)+' ⭐</div><div class="es-l">Reyting</div></div>'+
+        '<div class="emp-stat"><div class="es-v" style="color:'+kc+'">'+e.kpi+'%</div><div class="es-l">KPI</div></div>'+
+        '<div class="emp-stat"><div class="es-v" style="color:var(--r1)">'+e.streak+'🔥</div><div class="es-l">Streak</div></div>'+
+      '</div>'+
+      '<div class="emp-actions">'+
+        '<button class="btn-sm bs-yellow" data-ma="status" data-eid="'+e.id+'">Holat</button>'+
+        '<button class="btn-sm bs-blue" data-ma="sal" data-eid="'+e.id+'">Maosh</button>'+
+        '<button class="btn-sm bs-purple" data-ma="rate" data-eid="'+e.id+'">Baholash</button>'+
+        '<button class="btn-sm bs-cyan" data-ma="msg" data-eid="'+e.id+'">💬 SMS</button>'+
+        '<button class="btn-sm bs-purple" data-ma="report" data-eid="'+e.id+'">📊 Hisobot</button>'+
+        '<button class="btn-sm bs-gray" data-ma="edit" data-eid="'+e.id+'">✏️</button>'+
+        '<button class="btn-sm bs-red" data-ma="del" data-eid="'+e.id+'">🗑️</button>'+
+      '</div>'+
+    '</div>';
+  }
+  html+='</div><div style="height:20px"></div>';
+  el.innerHTML=html;
+  var ae=g('add-e-btn');if(ae)ae.onclick=function(){openEmpModal(0);};
+}
+
+// MGR CRM
+var mCRMTab='und';
+function renderMCRM(){
+  var el=g('mp-crm');if(!el)return;
+  var html='<div style="height:14px"></div>'+
+    '<div style="display:flex;gap:6px;padding:0 16px 12px">'+
+      '<button class="btn-sm '+(mCRMTab==='und'?'bs-red':'bs-gray')+'" id="mct-und">Undiruvchi</button>'+
+      '<button class="btn-sm '+(mCRMTab==='savdo'?'bs-green':'bs-gray')+'" id="mct-sav">Sotuvchi</button>'+
+    '</div>';
+  var und=EMPS.find(function(e){return e.dept==='und';});
+  var sav=EMPS.find(function(e){return e.dept==='savdo';});
+  if(mCRMTab==='und'&&und){
+    var ds=und.debtors||[];
+    var totD=ds.reduce(function(s,d){return s+d.debt;},0);
+    var totC=ds.reduce(function(s,d){return s+d.paid;},0);
+    var pct=totD>0?Math.round(totC/totD*100):0;
+    var pc=pct>=70?'#00e5a0':pct>=40?'#ffb822':'#ff4466';
+    // Follow-up alerts
+    var fu=ds.filter(function(d){return d.fu&&d.fu<=TODAY&&d.st!=='paid';});
+    if(fu.length){
+      html+='<div style="padding:0 16px 2px"><div class="alert al-danger">'+
+        '<div class="al-ico">⚠️</div>'+
+        '<div><div class="al-title">'+fu.length+' follow-up — bugun!</div>'+
+          '<div class="al-text">'+fu.map(function(d){return d.n;}).join(', ')+'</div></div>'+
+      '</div></div>';
+    }
+    html+='<div class="hero hero-red">'+
+      '<div class="hero-lbl">'+und.name+' · UNDIRUV</div>'+
+      '<div class="hero-val">'+fM(totD)+'</div>'+
+      '<div class="hero-sub">Jami qarzdorlik</div>'+
+      '<div class="hero-row">'+
+        '<div class="hc"><div class="hcv">'+fM(totC)+'</div><div class="hcl">Undirildi</div></div>'+
+        '<div class="hc"><div class="hcv">'+fM(totD-totC)+'</div><div class="hcl">Qoldi</div></div>'+
+        '<div class="hc"><div class="hcv" style="color:'+pc+'">'+pct+'%</div><div class="hcl">Foiz</div></div>'+
+      '</div></div>';
+    html+='<div class="flex between" style="padding:4px 16px 8px">'+
+      '<span style="font-size:13px;font-weight:700">Qarzdorlar ('+ds.length+')</span>'+
+      '<button class="btn-sm bs-red" id="m-add-d">+ Qo\'shish</button>'+
+    '</div>';
+    html+='<div style="padding:0 16px">';
+    for(var i=0;i<ds.length;i++)html+=dCard(ds[i],und.id);
+    html+='</div>';
+  } else if(mCRMTab==='savdo'&&sav){
+    var cs=sav.clients||[];
+    var wonS=cs.filter(function(c){return c.st==='won';}).reduce(function(s,c){return s+c.sum;},0);
+    html+='<div class="hero hero-blue">'+
+      '<div class="hero-lbl">'+sav.name+' · SAVDO</div>'+
+      '<div class="hero-val">'+fM(wonS)+'</div>'+
+      '<div class="hero-sub">Shartnomalar summasi</div>'+
+      '<div class="hero-row">'+
+        '<div class="hc"><div class="hcv">'+cs.length+'</div><div class="hcl">Lead</div></div>'+
+        '<div class="hc"><div class="hcv">'+cs.filter(function(c){return c.st==='won';}).length+'</div><div class="hcl">Shartnoma</div></div>'+
+        '<div class="hc"><div class="hcv">'+sav.kpi+'%</div><div class="hcl">KPI</div></div>'+
+      '</div></div>';
+    // Kanban
+    html+='<div style="padding:4px 16px 8px"><div style="font-size:13px;font-weight:700">Pipeline</div></div>';
+    var stages=[
+      {v:'new',l:'Yangi',c:'#ffb822'},{v:'contact',l:'Aloqada',c:'#6b85ff'},
+      {v:'negotiate',l:'Muzokara',c:'#a855f7'},{v:'won',l:'Yutildi',c:'#00e5a0'},{v:'lost',l:'Yutqizildi',c:'#ff4466'}
+    ];
+    html+='<div class="kanban-wrap" style="flex:none"><div class="kanban">';
+    for(var i=0;i<stages.length;i++){
+      var st=stages[i];
+      var stCs=cs.filter(function(c){return c.st===st.v;});
+      var stS=stCs.reduce(function(s,c){return s+c.sum;},0);
+      html+='<div class="kancol"><div class="kancol-hdr"><div class="kancol-dot" style="background:'+st.c+'"></div><div class="kancol-name">'+st.l+'</div><div class="kancol-cnt">'+stCs.length+'</div>'+(stCs.length?'<div class="kancol-sum" style="color:'+st.c+'">'+fM(stS)+'</div>':'')+'</div><div class="kancol-body">';
+      for(var j=0;j<stCs.length;j++){
+        var c=stCs[j];
+        html+='<div class="kan-card" style="border-left-color:'+st.c+'">'+
+          '<div class="kc-name">'+c.n+'</div>'+
+          (c.co?'<div class="kc-co">'+c.co+'</div>':'')+
+          '<div class="kc-sum" style="color:var(--y1)">'+fM(c.sum)+'</div>'+
+          '<div class="kc-foot"><span class="pill pill-gray">'+(SRC_ICO[c.src]||'')+'</span>'+(c.fu?fuBadge(c.fu):'')+' </div>'+
+        '</div>';
+      }
+      html+='</div></div>';
+    }
+    html+='</div></div>';
+    html+='<div style="padding:4px 16px 6px"><div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px">Batafsil</div></div>';
+    html+='<div style="padding:0 16px">';
+    for(var i=0;i<cs.length;i++)html+=cCard(cs[i],sav.id);
+    html+='</div>';
+  }
+  html+='<div style="height:20px"></div>';
+  el.innerHTML=html;
+  var mcu=g('mct-und');if(mcu)mcu.onclick=function(){mCRMTab='und';renderMCRM();};
+  var mcs=g('mct-sav');if(mcs)mcs.onclick=function(){mCRMTab='savdo';renderMCRM();};
+  var mad=g('m-add-d');if(mad&&und)mad.onclick=function(){openClientModal('und',0,und.id);};
+}
+
+// MGR TASKS
+// =====================================================
+// CALL TIZIMI
+// =====================================================
+var callAddCount = 1;
+function changeCallCount(n){
+  callAddCount = n;
+  var d = g('call-count-disp');
+  if(d) d.textContent = '+' + n;
+  var el = g('call-add-count');
+  if(el) el.value = n;
+}
+
+function openCallModal(){
+  var e = getEmp();if(!e)return;
+  callAddCount = 1;
+  var d = g('call-count-disp');if(d)d.textContent = '+1';
+  var ca = g('call-add-count');if(ca)ca.value = 1;
+  var ct = g('call-today-total');if(ct)ct.textContent = e.calls;
+  var cr = g('call-result');if(cr)cr.value = 'answered';
+  var cn = g('call-note');if(cn)cn.value = '';
+  openOv('call');
+}
+
+function saveCall(){
+  var e = getEmp();if(!e)return;
+  var n = parseInt(g('call-add-count')?g('call-add-count').value:1)||1;
+  var res = g('call-result')?g('call-result').value:'answered';
+  var note = g('call-note')?g('call-note').value.trim():'';
+  var resLabels = {answered:'Javob berdi',noanswer:'Javob bermadi',busy:'Band',callback:'Qayta',interested:'Qiziqdi',notinterested:'Qiziqmadi'};
+  e.calls += n;
+  // KPI yangilash
+  var callKpi = Math.round(e.calls / CFG.callPlan * 100);
+  if(e.dept === 'und'){
+    var ds = e.debtors||[];
+    var totD = ds.reduce(function(s,d){return s+d.debt;},0);
+    var totC = ds.reduce(function(s,d){return s+d.paid;},0);
+    var undKpi = totD>0?Math.round(totC/totD*100):0;
+    e.kpi = Math.round((callKpi + undKpi) / 2);
+  } else {
+    e.kpi = callKpi;
+  }
+  if(note){
+    // Follow-up note sifatida ham qo'shamiz
+  }
+  toast('+'+n+' call! Jami: '+e.calls,'ok');
+  tgAlert('📞','Call',e.name+': +'+n+' call ('+resLabels[res]+'). Jami: '+e.calls+'/'+CFG.callPlan);
+  closeOv('call');
+  if(ePage==='home')renderEHome();
+  if(ePage==='kpi')renderEKPI();
+  if(mPage==='dash')renderMDash();
+  if(sbReady)sbSaveEmp(e.id);
+}
+
+// =====================================================
+// OYLIK HISOBOT
+// =====================================================
+function openOylikhisobot(eid){
+  var e = getEmp(eid||curEid);if(!e)return;
+  g('oy-eid').value = e.id;
+  var sal = calcSal(e);
+  var kc = e.kpi>=100?'#00e5a0':e.kpi>=70?'#ffb822':'#ff4466';
+  var html = '';
+
+  // Xodim info
+  html += '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:14px;background:var(--c2);border-radius:14px;border:1px solid var(--c3)">';
+  html += '<div style="width:48px;height:48px;border-radius:14px;background:'+e.color+'22;color:'+e.color+';font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center">'+e.ini+'</div>';
+  html += '<div><div style="font-size:16px;font-weight:800">'+e.name+'</div>';
+  html += '<div style="font-size:12px;color:var(--t2)">'+e.pos+'</div></div>';
+  html += '<div style="margin-left:auto;text-align:right">';
+  html += '<div style="font-size:22px;font-weight:900;color:var(--g1)">'+fM(sal)+'</div>';
+  html += '<div style="font-size:10px;color:var(--t2)">Oylik maosh</div>';
+  html += '</div></div>';
+
+  // KPI
+  html += '<div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">KPI va Natijalar</div>';
+  html += '<div class="stat-grid g4" style="padding:0;margin-bottom:14px">';
+  html += '<div class="stat"><div class="stat-v" style="color:'+kc+'">'+e.kpi+'%</div><div class="stat-l">KPI</div></div>';
+  html += '<div class="stat"><div class="stat-v" style="color:var(--bl)">'+e.calls+'</div><div class="stat-l">Call</div></div>';
+  html += '<div class="stat"><div class="stat-v" style="color:var(--y1)">'+e.rating.toFixed(1)+'⭐</div><div class="stat-l">Reyting</div></div>';
+  html += '<div class="stat"><div class="stat-v" style="color:var(--r1)">'+e.streak+'🔥</div><div class="stat-l">Streak</div></div>';
+  html += '</div>';
+
+  // Maosh tafsiloti
+  html += '<div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Maosh Tafsiloti</div>';
+  html += '<div class="card-sm" style="margin-bottom:14px">';
+  var bonus = e.kpi>=100 ? CFG.kpiBonus + Math.floor((e.kpi-100)/10)*CFG.kpiPer10 : 0;
+  var fine = e.warns * CFG.lateFine;
+  var rows2 = [
+    {l:'Base maosh', v:fM(e.base), c:'var(--tx)'},
+    {l:'KPI bonus ('+e.kpi+'%)', v:(bonus>0?'+':'')+fM(bonus), c:bonus>0?'var(--g1)':'var(--t2)'},
+    {l:'Qoshimcha bonus', v:'+'+(e.exB?fM(e.exB):'0'), c:e.exB?'var(--g1)':'var(--t2)'},
+    {l:'Kech kelish ('+e.warns+'x)', v:'-'+fM(fine), c:fine?'var(--r1)':'var(--t2)'},
+    {l:'Jarima', v:'-'+(e.exF?fM(e.exF):'0'), c:e.exF?'var(--r1)':'var(--t2)'},
+  ];
+  for(var ri=0;ri<rows2.length;ri++){
+    html += '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--c3);font-size:13px">';
+    html += '<span style="color:var(--t1)">'+rows2[ri].l+'</span>';
+    html += '<span style="font-weight:700;color:'+rows2[ri].c+'">'+rows2[ri].v+'</span>';
+    html += '</div>';
+  }
+  html += '<div style="display:flex;justify-content:space-between;padding:10px 0 0;font-size:15px;font-weight:800">';
+  html += '<span>JAMI</span><span style="color:var(--g1)">'+fM(sal)+'</span>';
+  html += '</div></div>';
+
+  // Vaqt jurnali
+  var myLog = TIME_LOG.filter(function(l){return l.uid===e.uid&&l.date===nowD();});
+  if(myLog.length){
+    html += '<div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Bugungi vaqt jurnali</div>';
+    html += '<div class="card-sm" style="margin-bottom:14px">';
+    var typeIco = {in:'🟢',out:'🔴',break:'🟡',cont:'🔵'};
+    var typeLbl = {in:'Keldi',out:'Ketdi',break:'Tanaffus',cont:'Davom'};
+    for(var li=0;li<myLog.length;li++){
+      var lr = myLog[li];
+      html += '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--c3);font-size:12px">';
+      html += '<span style="font-size:14px">'+(typeIco[lr.type]||'⚪')+'</span>';
+      html += '<span style="flex:1;font-weight:600">'+(typeLbl[lr.type]||lr.type)+'</span>';
+      html += '<span style="color:var(--t2)">'+lr.time+'</span>';
+      if(lr.worked)html += '<span style="color:var(--g1);font-weight:700;margin-left:6px">'+lr.worked+'</span>';
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+
+  // CRM natijalar
+  if(e.dept==='und'){
+    var ds=e.debtors||[];
+    var totD=ds.reduce(function(s,d){return s+d.debt;},0);
+    var totC=ds.reduce(function(s,d){return s+d.paid;},0);
+    html += '<div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Undiruv Natijalari</div>';
+    html += '<div class="stat-grid g4" style="padding:0;margin-bottom:14px">';
+    html += '<div class="stat"><div class="stat-v" style="color:var(--r1)">'+fM(totD)+'</div><div class="stat-l">Jami qarz</div></div>';
+    html += '<div class="stat"><div class="stat-v" style="color:var(--g1)">'+fM(totC)+'</div><div class="stat-l">Undirildi</div></div>';
+    html += '<div class="stat"><div class="stat-v" style="color:var(--y1)">'+fM(totD-totC)+'</div><div class="stat-l">Qoldi</div></div>';
+    html += '<div class="stat"><div class="stat-v" style="color:'+kc+'">'+(totD>0?Math.round(totC/totD*100):0)+'%</div><div class="stat-l">Foiz</div></div>';
+    html += '</div>';
+  } else {
+    var cs=e.clients||[];
+    var wonS=cs.filter(function(c){return c.st==='won';}).reduce(function(s,c){return s+c.sum;},0);
+    html += '<div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Savdo Natijalari</div>';
+    html += '<div class="stat-grid g4" style="padding:0;margin-bottom:14px">';
+    html += '<div class="stat"><div class="stat-v" style="color:var(--g1)">'+fM(wonS)+'</div><div class="stat-l">Shartnoma</div></div>';
+    html += '<div class="stat"><div class="stat-v" style="color:var(--bl)">'+cs.length+'</div><div class="stat-l">Lead</div></div>';
+    html += '<div class="stat"><div class="stat-v" style="color:var(--y1)">'+cs.filter(function(c){return c.st==='won';}).length+'</div><div class="stat-l">Yutildi</div></div>';
+    html += '<div class="stat"><div class="stat-v" style="color:var(--p1)">'+cs.filter(function(c){return c.st==='negotiate';}).length+'</div><div class="stat-l">Muzokara</div></div>';
+    html += '</div>';
+  }
+
+  // Jarima/bonus taklif
+  html += '<div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Tezkor Amallar</div>';
+  html += '<div style="display:flex;gap:8px;margin-bottom:6px">';
+  html += '<button class="btn-sm bs-green" style="flex:1" data-oy-bonus="'+e.id+'">+ Bonus berish</button>';
+  html += '<button class="btn-sm bs-red" style="flex:1" data-oy-fine="'+e.id+'">- Jarima qoshish</button>';
+  html += '</div>';
+  html += '<button class="btn-sm bs-yellow" style="width:100%" data-oy-warn="'+e.id+'">⚠️ Kech kelish (+1)</button>';
+
+  var oc = g('oy-content');
+  if(oc) oc.innerHTML = html;
+  openOv('oy');
+}
+
+
+function openCallResult(name, phone, cid, eid){
+  var cn=g('cr-cname');if(cn)cn.textContent=name||'Mijoz';
+  var cp=g('cr-cphone');if(cp)cp.textContent=phone||'';
+  var ci=g('cr-id');if(ci)ci.value=cid||0;
+  var ce=g('cr-eid');if(ce)ce.value=eid||0;
+  var mw=g('cr-mood-wrap');if(mw)mw.style.display='none';
+  var ni=g('cr-note');if(ni)ni.value='';
+  openOv('callresult');
+}
+
+function saveCallResult(answered, mood, note){
+  var eid=parseInt(g('cr-eid')?g('cr-eid').value:0)||curEid||0;
+  var cid=parseInt(g('cr-id')?g('cr-id').value:0)||0;
+  var name=g('cr-cname')?g('cr-cname').textContent:'';
+  var phone=g('cr-cphone')?g('cr-cphone').textContent:'';
+  var emp=getEmp(eid);if(!emp)return;
+  var mIco={positive:'😊',neutral:'😐',negative:'😤',later:'🔄'};
+  var mLbl={positive:'Ijobiy',neutral:'Neytral',negative:'Salbiy',later:'Keyinroq'};
+
+  CALL_LOG.unshift({
+    uid:emp.uid,empName:emp.name,clientName:name,phone:phone,
+    answered:answered,mood:mood||'',note:note||'',time:nowT(),date:nowD()
+  });
+  if(CALL_LOG.length>500)CALL_LOG.pop();
+
+  emp.calls++;
+  updateEmpKPI(emp);
+
+  if(answered&&cid&&note){
+    var ntext=nowD()+': Call — '+(mood?mIco[mood]+' '+mLbl[mood]:'')+' — '+note;
+    var res=emp.debtors?emp.debtors.find(function(d){return d.id===cid;}):null;
+    if(res)res.notes.unshift(ntext);
+    else if(emp.clients){var cl2=emp.clients.find(function(c){return c.id===cid;});if(cl2)cl2.notes.unshift(ntext);}
+  }
+
+  var nl=String.fromCharCode(10);
+  var tgMsg=emp.name+': '+name+' ('+phone+')'+nl+
+    (answered?'Gaplashdi':'Javob bermadi')+
+    (mood?nl+mIco[mood]+' '+mLbl[mood]:'')+
+    (note?nl+note:'')+nl+'Call: '+emp.calls+'/'+CFG.callPlan;
+  tgAlert('Call','Natija',tgMsg);
+
+  closeOv('callresult');
+  toast(answered?'Call saqlandi! +1':'Qayd etildi');
+  if(ePage==='home')renderEHome();
+  if(ePage==='crm')renderECRM();
+  if(mPage==='dash')renderMDash();
+  if(sbReady)sbSaveEmp(emp.id);
+}
+
+function updateEmpKPI(e){
+  var cp=Math.round(e.calls/CFG.callPlan*100);
+  if(e.dept==='und'){
+    var ds=e.debtors||[];
+    var totD=ds.reduce(function(s,d){return s+d.debt;},0);
+    var totC=ds.reduce(function(s,d){return s+d.paid;},0);
+    var up=totD>0?Math.round(totC/totD*100):0;
+    e.kpi=Math.round(cp*(CFG.kpiCallWeight||40)/100+up*(CFG.kpiUndWeight||60)/100);
+  } else {
+    var cs=e.clients||[];
+    var won=cs.filter(function(c){return c.st==='won';}).length;
+    var conv=cs.length>0?Math.round(won/Math.max(cs.length,3)*100):0;
+    e.kpi=Math.round(cp*(CFG.kpiCallWeight||40)/100+conv*(CFG.kpiSavWeight||60)/100);
+  }
+  e.kpi=Math.min(e.kpi,150);
+}
+
+function renderMSoz(){
+  var el=g('mp-soz');if(!el)return;
+  var html='<div style="height:14px"></div><div style="padding:0 16px">';
+  html+='<div style="font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:16px">Sozlamalar</div>';
+  html+='<div class="card" style="margin-bottom:12px">';
+  html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">';
+  html+='<span style="font-size:20px">✈️</span>';
+  html+='<div style="font-size:15px;font-weight:700">Telegram Bot</div>';
+  html+='<span class="pill '+(TG.token?'pill-green':'pill-red')+'" style="margin-left:auto">'+(TG.token?'Ulangan':'Ulanmagan')+'</span>';
+  html+='</div>';
+  html+='<div class="inp-wrap"><label class="inp-label">Bot Token</label><input class="inp" id="soz-tg-tok" value="'+TG.token+'"></div>';
+  html+='<div class="inp-wrap"><label class="inp-label">Menejer Chat ID</label><input class="inp" id="soz-tg-cid" value="'+TG.chatId+'"></div>';
+  html+='<div style="display:flex;gap:8px">';
+  html+='<button class="btn-sm bs-blue" style="flex:1" id="soz-tg-test">Test</button>';
+  html+='<button class="btn-sm bs-green" style="flex:1" id="soz-tg-save">Saqlash</button>';
+  html+='</div></div>';
+  html+='<div class="card" style="margin-bottom:12px">';
+  html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">';
+  html+='<span style="font-size:20px">📱</span>';
+  html+='<div style="font-size:15px;font-weight:700">SMS (Eskiz.uz)</div>';
+  html+='<span class="pill '+(SMS_CFG.login?'pill-green':'pill-gray')+'" style="margin-left:auto">'+(SMS_CFG.login?'Sozlangan':'Sozlanmagan')+'</span>';
+  html+='</div>';
+  html+='<div class="inp-wrap"><label class="inp-label">Login (email)</label><input class="inp" id="soz-sms-log" placeholder="test@eskiz.uz" value="'+SMS_CFG.login+'"></div>';
+  html+='<div class="inp-wrap"><label class="inp-label">Parol</label><input class="inp" id="soz-sms-pw" type="password" value="'+SMS_CFG.pass+'"></div>';
+  html+='<div class="inp-wrap"><label class="inp-label">Sender</label><input class="inp" id="soz-sms-sndr" placeholder="4546" value="'+SMS_CFG.sender+'"></div>';
+  html+='<button class="btn-sm bs-green" style="width:100%" id="soz-sms-save">Saqlash</button>';
+  html+='</div>';
+  html+='<div class="card" style="margin-bottom:12px">';
+  html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">';
+  html+='<span style="font-size:20px">📊</span><div style="font-size:15px;font-weight:700">KPI va Maosh</div>';
+  html+='</div>';
+  html+='<div class="inp-wrap"><label class="inp-label">Kunlik call rejasi</label><input class="inp" id="soz-cp" type="number" value="'+CFG.callPlan+'"></div>';
+  html+='<div class="inp-wrap"><label class="inp-label">KPI bonus (som)</label><input class="inp" id="soz-kb" type="number" value="'+CFG.kpiBonus+'"></div>';
+  html+='<div class="inp-wrap"><label class="inp-label">Kech kelish jarima (som)</label><input class="inp" id="soz-lf" type="number" value="'+CFG.lateFine+'"></div>';
+  html+='<button class="btn-sm bs-green" style="width:100%" id="soz-cfg-save">Saqlash</button>';
+  html+='</div>';
+  html+='<div class="card" style="margin-bottom:12px">';
+  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">';
+  html+='<div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">👥</span><div style="font-size:15px;font-weight:700">Xodimlar</div></div>';
+  html+='<button class="btn-sm bs-blue" id="soz-add-e">+ Xodim qosh</button>';
+  html+='</div>';
+  for(var i=0;i<EMPS.length;i++){
+    var e=EMPS[i];
+    html+='<div style="display:flex;align-items:center;gap:10px;padding:9px;background:var(--c2);border-radius:10px;margin-bottom:6px">';
+    html+='<div style="width:36px;height:36px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;background:'+e.color+'22;color:'+e.color+'">'+e.ini+'</div>';
+    html+='<div style="flex:1"><div style="font-size:13px;font-weight:700">'+e.name+'</div>';
+    html+='<div style="font-size:11px;color:var(--t2)">'+e.pos+' — '+e.phone+'</div></div>';
+    html+='<button class="btn-sm bs-gray" data-ma="edit" data-eid="'+e.id+'">✏️</button> ';
+    html+='<button class="btn-sm bs-red" data-ma="del" data-eid="'+e.id+'">🗑️</button>';
+    html+='</div>';
+  }
+  html+='</div>';
+  html+='<div class="card" style="margin-bottom:12px">';
+  html+='<div style="font-size:15px;font-weight:700;margin-bottom:10px">Eksport</div>';
+  html+='<button class="btn-sm bs-cyan" style="width:100%" id="soz-export">📊 CSV yuklab olish</button>';
+  html+='</div>';
+  // TG Log
+  html+='<div class="card" style="margin-bottom:12px">';
+  html+='<div style="font-size:15px;font-weight:700;margin-bottom:10px">Telegram xabarlar tarixi</div>';
+  if(TG_LOG.length===0){
+    html+='<div style="color:var(--t2);font-size:13px;text-align:center;padding:12px">Hali xabar yuborilmagan</div>';
+  } else {
+    for(var tli=0;tli<Math.min(TG_LOG.length,10);tli++){
+      var tlr=TG_LOG[tli];
+      html+='<div style="padding:8px 0;border-bottom:1px solid var(--c3);font-size:12px">';
+      html+='<div style="display:flex;justify-content:space-between">';
+      html+='<span style="color:var(--g1)">✈️ Yuborildi</span>';
+      html+='<span style="color:var(--t2)">'+tlr.time+'</span>';
+      html+='</div>';
+      html+='<div style="color:var(--t1);margin-top:2px">'+tlr.msg.slice(0,60)+(tlr.msg.length>60?'...':'')+'</div>';
+      html+='</div>';
+    }
+  }
+  html+='</div>';
+  // SMS Log
+  html+='<div class="card" style="margin-bottom:12px">';
+  html+='<div style="font-size:15px;font-weight:700;margin-bottom:10px">SMS tarixi</div>';
+  if(SMS_LOG.length===0){
+    html+='<div style="color:var(--t2);font-size:13px;text-align:center;padding:12px">Hali SMS yuborilmagan</div>';
+  } else {
+    for(var sli=0;sli<Math.min(SMS_LOG.length,10);sli++){
+      var slr=SMS_LOG[sli];
+      html+='<div style="padding:8px 0;border-bottom:1px solid var(--c3)">';
+      html+='<div style="display:flex;justify-content:space-between;margin-bottom:2px">';
+      html+='<span style="font-size:12px;font-weight:700;color:'+(slr.ok?'var(--g1)':'var(--r1)')+'">'+(slr.ok?'SMS yuborildi':'SMS xato')+'</span>';
+      html+='<span style="font-size:11px;color:var(--t2)">'+slr.time+'</span>';
+      html+='</div>';
+      html+='<div style="font-size:11px;color:var(--t2)">'+slr.to+'</div>';
+      html+='<div style="font-size:12px;color:var(--t1)">'+slr.msg.slice(0,50)+'</div>';
+      html+='</div>';
+    }
+  }
+  html+='</div>';
+
+  html+='</div><div style="height:20px"></div>';
+  el.innerHTML=html;
+
+  var tt=g('soz-tg-test');
+  if(tt)tt.onclick=function(){
+    var tok=g('soz-tg-tok')?g('soz-tg-tok').value.trim():'';
+    var cid=g('soz-tg-cid')?g('soz-tg-cid').value.trim():'';
+    if(!tok||!cid){toast('Token va Chat ID kiriting!','err');return;}
+    TG.token=tok;TG.chatId=cid;
+    tgAlert('Test','Test xabar','PuLse Pro ulandi!');
+    toast('Test xabar yuborildi!','ok');
+  };
+  var tgs=g('soz-tg-save');
+  if(tgs)tgs.onclick=function(){
+    TG.token=g('soz-tg-tok')?g('soz-tg-tok').value.trim():TG.token;
+    TG.chatId=g('soz-tg-cid')?g('soz-tg-cid').value.trim():TG.chatId;
+    try{localStorage.setItem('tg_token',TG.token);localStorage.setItem('tg_chat',TG.chatId);}catch(er){}
+    toast('Telegram saqlandi!','ok');renderMSoz();
+  };
+  var smss=g('soz-sms-save');
+  if(smss)smss.onclick=function(){
+    SMS_CFG.login=g('soz-sms-log')?g('soz-sms-log').value.trim():'';
+    SMS_CFG.pass=g('soz-sms-pw')?g('soz-sms-pw').value.trim():'';
+    SMS_CFG.sender=g('soz-sms-sndr')?g('soz-sms-sndr').value.trim():'4546';
+    try{
+      localStorage.setItem('sms_login',SMS_CFG.login);
+      localStorage.setItem('sms_pass',SMS_CFG.pass);
+      localStorage.setItem('sms_sender',SMS_CFG.sender);
+    }catch(er){}
+    // Cookie backup
+    try{
+      var exp='; expires=Fri, 31 Dec 2099 23:59:59 GMT; path=/';
+      document.cookie='sms_login='+encodeURIComponent(SMS_CFG.login)+exp;
+      document.cookie='sms_pass='+encodeURIComponent(SMS_CFG.pass)+exp;
+      document.cookie='sms_sender='+encodeURIComponent(SMS_CFG.sender)+exp;
+    }catch(er2){}
+    toast('SMS saqlandi!','ok');
+    renderMSoz();
+  };
+  var cfgs=g('soz-cfg-save');
+  if(cfgs)cfgs.onclick=function(){
+    CFG.callPlan=parseInt(g('soz-cp')?g('soz-cp').value:30)||30;
+    CFG.kpiBonus=parseInt(g('soz-kb')?g('soz-kb').value:500000)||500000;
+    CFG.lateFine=parseInt(g('soz-lf')?g('soz-lf').value:50000)||50000;
+    toast('KPI saqlandi!','ok');
+  };
+  var adde=g('soz-add-e');if(adde)adde.onclick=function(){openEmpModal(0);};
+  var exp=g('soz-export');
+  if(exp)exp.onclick=function(){
+    var rows=[['Ism','Bolim','KPI','Call','Maosh']];
+    for(var i=0;i<EMPS.length;i++){
+      var ex=EMPS[i];
+      rows.push([ex.name,ex.dept,ex.kpi,ex.calls,calcSal(ex)]);
+    }
+    var sep=String.fromCharCode(10);
+    var csv=rows.map(function(r){return r.join(',');}).join(sep);
+    var b=new Blob(['﻿'+csv],{type:'text/csv'});
+    var url=URL.createObjectURL(b);
+    var a=document.createElement('a');a.href=url;a.download='pulse.csv';
+    document.body.appendChild(a);a.click();
+    document.body.removeChild(a);URL.revokeObjectURL(url);
+    toast('CSV yuklandi!','ok');
+  };
+}
+
+function smsSend(phone,text,cb){
+  if(!SMS_CFG.login||!SMS_CFG.pass){toast('SMS sozlanmagan! Sozlama > SMS','warn');if(cb)cb(false);return;}
+  var xhr=new XMLHttpRequest();
+  xhr.open('POST','https://notify.eskiz.uz/api/auth/login',true);
+  xhr.setRequestHeader('Content-Type','application/json');
+  xhr.onload=function(){
+    try{
+      var d=JSON.parse(xhr.responseText);
+      if(!d.data||!d.data.token){toast('SMS login xato','err');if(cb)cb(false);return;}
+      var tok=d.data.token;
+      var x2=new XMLHttpRequest();
+      x2.open('POST','https://notify.eskiz.uz/api/message/sms/send',true);
+      x2.setRequestHeader('Content-Type','application/json');
+      x2.setRequestHeader('Authorization','Bearer '+tok);
+      x2.onload=function(){
+        try{
+          var r=JSON.parse(x2.responseText);
+          if(r.status==='waiting'||r.id){
+            toast('SMS yuborildi!','ok');
+            SMS_LOG.unshift({to:phone,name:'',msg:text,time:nowT(),ok:true});
+            if(SMS_LOG.length>50)SMS_LOG.pop();
+            if(cb)cb(true);
+          }
+          else{
+            toast('SMS xato: '+(r.message||r.status||''),'err');
+            SMS_LOG.unshift({to:phone,name:'',msg:text,time:nowT(),ok:false});
+            if(SMS_LOG.length>50)SMS_LOG.pop();
+            if(cb)cb(false);
+          }
+        }catch(er){toast('SMS parse xato','err');if(cb)cb(false);}
+      };
+      x2.onerror=function(){toast('SMS tarmoq xatosi','err');if(cb)cb(false);};
+      x2.send(JSON.stringify({mobile_phone:phone.replace(/[^0-9]/g,''),message:text,from:SMS_CFG.sender||'4546'}));
+    }catch(er){toast('SMS xato','err');if(cb)cb(false);}
+  };
+  xhr.onerror=function(){toast('SMS tarmoq xatosi','err');if(cb)cb(false);};
+  xhr.send(JSON.stringify({email:SMS_CFG.login,password:SMS_CFG.pass}));
+}
+
+function mgrSendSMS(empId){
+  var e=getEmp(empId);if(!e){toast('Topilmadi','err');return;}
+  var msg=window.prompt?window.prompt(e.name+' ga SMS ('+e.phone+'):'):null;
+  if(!msg||!msg.trim())return;
+  smsSend(e.phone,'PuLse Pro: '+msg.trim(),function(ok){
+    if(ok){var nl=String.fromCharCode(10);tgAlert('SMS',e.name+' ga SMS',msg);}
+  });
+}
+
+function renderMTasks(){
+  var el=g('mp-tasks');if(!el)return;
+  var html='<div style="height:14px"></div><div style="padding:0 16px">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'+
+      '<div style="font-size:22px;font-weight:900;letter-spacing:-.5px">Vazifalar</div>'+
+      '<button class="btn-sm bs-blue" id="add-t-btn">+ Berish</button>'+
+    '</div>';
+  var active=TASKS.filter(function(t){return !t.done;});
+  var done=TASKS.filter(function(t){return t.done;});
+  for(var i=0;i<active.length;i++){
+    var t=active[i];var e=getEmp(t.eid);var pc=t.pri==='high'?'#ff4466':t.pri==='mid'?'#ffb822':'#00e5a0';
+    html+='<div class="task-item" data-tid="'+t.id+'"><div class="task-check"></div>'+
+      '<div style="flex:1"><div class="task-text">'+t.txt+'</div>'+
+        '<div class="task-meta"><span class="pill" style="background:'+pc+'15;color:'+pc+'">'+(t.pri==='high'?'Yuqori':t.pri==='mid'?"O'rta":'Past')+'</span>'+
+          (e?'<span class="pill pill-gray">'+e.name.split(' ')[0]+'</span>':'')+
+          '<span style="font-size:10px;color:var(--t2)">'+t.dl+'</span></div></div></div>';
+  }
+  if(done.length){
+    html+='<div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 8px">Bajarildi ('+done.length+')</div>';
+    for(var i=0;i<done.length;i++){
+      var t=done[i];var e=getEmp(t.eid);
+      html+='<div class="task-item done" data-tid="'+t.id+'"><div class="task-check" style="background:var(--g1);border-color:var(--g1);color:#000">✓</div>'+
+        '<div><div class="task-text">'+t.txt+'</div>'+(e?'<div style="font-size:10px;color:var(--t2)">'+e.name.split(' ')[0]+'</div>':'')+' </div></div>';
+    }
+  }
+  html+='</div><div style="height:20px"></div>';
+  el.innerHTML=html;
+  var at=g('add-t-btn');
+  if(at)at.onclick=function(){
+    var te=g('task-emp');
+    if(te)te.innerHTML=EMPS.map(function(e){return '<option value="'+e.id+'">'+e.name+' — '+e.pos+'</option>';}).join('');
+    openOv('task');
+  };
+}
+
+// =====================================================
+// SCHEDULE
+// =====================================================
+var sgCid=null,sgEid=null;
+
+function openSched(cid,eid){
+  sgCid=cid;sgEid=eid;
+  var res=findDebtor(cid);if(!res)return;
+  var d=res.d;
+  g('sg-title').textContent=d.n;
+  g('sg-info').textContent='Jami: '+fM(d.debt)+' | Tolangan: '+fM(d.paid)+' | Qoldi: '+fM(d.debt-d.paid);
+  g('sg-cid').value=cid;g('sg-eid').value=eid;
+  g('sg-view').style.display='block';
+  g('sg-form').style.display='none';
+  renderSchedView(d);
+  openOv('sched');
+}
+
+function renderSchedView(d){
+  var sp=g('sg-progress'),st=g('sg-table');if(!sp||!st)return;
+  if(!d.sch||!d.sch.rows){
+    sp.innerHTML='';
+    st.innerHTML='<div style="background:var(--c2);border-radius:12px;padding:16px;text-align:center;color:var(--t2);border:1px solid var(--c3)">'+
+      '<div style="font-size:20px;margin-bottom:6px">📅</div>'+
+      '<div style="font-size:13px;font-weight:600;margin-bottom:3px">Grafik tuzilmagan</div>'+
+      '<div style="font-size:11px">✏️ Tuzish tugmasini bosing</div></div>';
+    return;
+  }
+  var rows=d.sch.rows;
+  var paidSum=rows.filter(function(r){return r.paid;}).reduce(function(s,r){return s+(r.pa||r.a);},0);
+  var paidCnt=rows.filter(function(r){return r.paid;}).length;
+  var pct=d.debt>0?Math.round(paidSum/d.debt*100):0;
+  var pc=pct>=100?'#00e5a0':pct>=50?'#ffb822':'#ff4466';
+  sp.innerHTML='<div style="background:var(--c2);border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid var(--c3)">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'+
+      '<span style="font-size:12px;font-weight:700">'+paidCnt+' / '+rows.length+' to\'lov bajarildi</span>'+
+      '<span style="font-size:16px;font-weight:900;color:'+pc+'">'+pct+'%</span>'+
+    '</div>'+
+    '<div class="pbar"><div class="pbar-f" style="width:'+pct+'%;background:'+pc+'"></div></div>'+
+    '<div style="display:flex;justify-content:space-between;margin-top:5px;font-size:11px;color:var(--t2)">'+
+      '<span>To\'langan: '+fM(paidSum)+'</span><span>Qoldi: '+fM(d.debt-paidSum)+'</span>'+
+    '</div></div>';
+  var per=d.sch.p==='monthly'?'oylik':d.sch.p==='biweekly'?'2 haftada':' haftalik';
+  st.innerHTML='<div style="font-size:11px;color:var(--bl);margin-bottom:8px;font-weight:600">'+per+' · '+rows.length+' ta to\'lov</div>'+
+    '<div class="sched-table">'+
+      '<div class="sched-th"><span>#</span><span>Sana</span><span style="text-align:right">Summa</span><span style="text-align:right">Holat</span></div>'+
+      rows.map(function(r,i){
+        var isLate=!r.paid&&r.d<TODAY;
+        var isToday=!r.paid&&r.d===TODAY;
+        var numCls=r.paid?'sn-done':isLate?'sn-late':isToday?'sn-today':'sn-next';
+        var lbl=r.paid?"To'landi":isLate?'Kechikdi':isToday?'Bugun!':'Kutilmoqda';
+        var amtColor=r.paid?'var(--g1)':isLate?'var(--y1)':'var(--tx)';
+        return '<div class="sched-tr">'+
+          '<div><div class="sched-num '+numCls+'">'+(i+1)+'</div></div>'+
+          '<div>'+
+            '<div class="sched-date" style="color:'+(r.paid?'var(--t2)':'var(--tx)')+'">'+fmtD(r.d)+'</div>'+
+            (r.paid&&r.pd?'<div style="font-size:10px;color:var(--t2)">'+fmtD(r.pd)+'</div>':'')+
+          '</div>'+
+          '<div class="sched-amt" style="color:'+amtColor+'">'+fM(r.a)+'</div>'+
+          '<div class="sched-action">'+
+            (r.paid?'<span style="font-size:18px">✅</span>':
+             '<button class="pay-now-btn" data-spay="'+i+'" data-scid="'+d.id+'" data-seid="'+sgEid+'">'+(isLate?'⚠️ ':"")+"To'lov"+'</button>')+
+          '</div>'+
+        '</div>';
+      }).join('')+
+    '</div>';
+}
+
+function openSchedForm(){
+  var res=findDebtor(sgCid);if(!res)return;
+  var d=res.d;
+  g('sg-view').style.display='none';g('sg-form').style.display='block';
+  g('sg-start').value=TODAY;g('sg-period').value='monthly';g('sg-count').value='3';
+  if(d.sch){g('sg-period').value=d.sch.p;g('sg-count').value=String(d.sch.n);g('sg-start').value=d.sch.s;}
+  updateSchedPreview();
+}
+
+function updateSchedPreview(){
+  var pr=g('sg-preview'),prr=g('sg-prev-rows');if(!pr||!prr)return;
+  var res=findDebtor(sgCid);if(!res)return;
+  var d=res.d;
+  var period=g('sg-period')?g('sg-period').value:'monthly';
+  var count=parseInt(g('sg-count')?g('sg-count').value:3)||3;
+  var start=g('sg-start')?g('sg-start').value:'';
+  if(!start){pr.style.display='none';return;}
+  var qoldi=d.debt-d.paid;
+  var per=Math.floor(qoldi/count);
+  pr.style.display='block';
+  var html='<div style="background:var(--c3);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px;font-weight:700;color:var(--y1)">'+
+    'Har to\'lov: ≈ '+fM(per)+' · Jami: '+fM(qoldi)+'</div>';
+  for(var i=0;i<count;i++){
+    var date=period==='monthly'?addM(start,i):period==='biweekly'?addD(start,14*i):addD(start,7*i);
+    var amt=(i===count-1)?(qoldi-per*(count-1)):per;
+    html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--c3);font-size:13px">'+
+      '<span style="color:var(--t2)">'+(i+1)+'.&nbsp;&nbsp;'+fmtD(date)+'</span>'+
+      '<span style="font-weight:700;color:var(--y1)">'+fM(amt)+'</span>'+
+    '</div>';
+  }
+  prr.innerHTML=html;
+}
+
+function buildSchedRows(total,period,count,start){
+  var per=Math.floor(total/count);var rows=[];
+  for(var i=0;i<count;i++){
+    var date=period==='monthly'?addM(start,i):period==='biweekly'?addD(start,14*i):addD(start,7*i);
+    var amt=(i===count-1)?(total-per*(count-1)):per;
+    rows.push({d:date,a:amt,paid:false,pa:0,pd:''});
+  }
+  return rows;
+}
+
+function saveSched(){
+  var res=findDebtor(sgCid);if(!res)return;
+  var d=res.d;
+  var period=g('sg-period')?g('sg-period').value:'monthly';
+  var count=parseInt(g('sg-count')?g('sg-count').value:3)||3;
+  var start=g('sg-start')?g('sg-start').value:'';
+  if(!start){toast('Sana kiriting!','err');return;}
+  var qoldi=d.debt-d.paid;
+  if(qoldi<=0){toast("Qarz to'liq to'langan!",'ok');return;}
+  d.sch={p:period,n:count,s:start,rows:buildSchedRows(qoldi,period,count,start)};
+  toast(d.n+': grafik saqlandi!','ok');
+  g('sg-view').style.display='block';g('sg-form').style.display='none';
+  renderSchedView(d);refresh();
+}
+
+function openSchedPay(idx,cid,eid){
+  sgCid=cid;sgEid=eid;
+  var res=findDebtor(cid);if(!res)return;
+  var d=res.d;var r=d.sch.rows[idx];if(!r)return;
+  g('pay-title').textContent=d.n+' — '+fmtD(r.d);
+  g('pay-cid').value=cid;g('pay-eid').value=eid;g('pay-pidx').value=idx;
+  g('pay-total').textContent=fM(d.debt);
+  g('pay-left').textContent=fM(d.debt-d.paid);
+  g('pay-amt').value=r.a;
+  g('pay-note').value='';
+  openOv('pay');
+}
+
+function openDirectPay(cid,eid){
+  var res=findDebtor(cid);if(!res)return;
+  var d=res.d;
+  g('pay-title').textContent=d.n+' — To\'lov kiritish';
+  g('pay-cid').value=cid;g('pay-eid').value=eid;g('pay-pidx').value=-1;
+  g('pay-total').textContent=fM(d.debt);
+  g('pay-left').textContent=fM(d.debt-d.paid);
+  g('pay-amt').value='';g('pay-note').value='';
+  openOv('pay');
+}
+
+function savePay(){
+  var amt=parseInt(g('pay-amt').value)||0;
+  if(!amt){toast('Summa kiriting!','err');return;}
+  var cid=parseInt(g('pay-cid').value);
+  var eid=parseInt(g('pay-eid').value);
+  var pidx=parseInt(g('pay-pidx').value);
+  var res=findDebtor(cid);if(!res)return;
+  var d=res.d;
+  var note=g('pay-note')?g('pay-note').value.trim():'';
+  if(pidx>=0&&d.sch&&d.sch.rows[pidx]){
+    var r=d.sch.rows[pidx];r.paid=true;r.pa=amt;r.pd=nowD();
+  }
+  d.paid=Math.min(d.paid+amt,d.debt);
+  if(d.paid>=d.debt){d.paid=d.debt;d.st='paid';}
+  else if(d.paid>0)d.st='partial';
+  d.notes.unshift(nowD()+': +'+fM(amt)+(note?' ('+note+')':''));
+  toast(d.n+': +'+fM(amt)+' qabul qilindi!','ok');
+  tgAlert('💰',"To'lov qabul qilindi",
+    '<b>'+d.n+'</b>\n'+
+    "Tolov: +"+fM(amt)+'\n'+
+    "Qoldi: "+fM(d.debt-d.paid)
+  );
+  closeOv('pay');
+  if(pidx>=0&&d.sch)renderSchedView(d);
+  refresh();
+}
+
+// =====================================================
+// CLIENT MODAL
+// =====================================================
+function openClientModal(type,cid,eid){
+  g('cm-title').textContent=cid?(type==='und'?'Qarzdorni tahrirlash':'Mijozni tahrirlash'):(type==='und'?'Yangi Qarzdor':'Yangi Mijoz');
+  g('cm-id').value=cid||0;g('cm-eid').value=eid;g('cm-type').value=type;
+  g('cm-savdo').style.display=type==='und'?'none':'block';
+  g('cm-und').style.display=type==='und'?'block':'none';
+  var flds=['cm-name','cm-phone','cm-co','cm-sum','cm-debt'];
+  for(var i=0;i<flds.length;i++){var f=g(flds[i]);if(f)f.value='';}
+  g('cm-status').value='new';g('cm-dst').value='unpaid';g('cm-source').value='phone';g('cm-fu').value='';g('cm-dfu').value='';
+  if(cid){
+    var e=getEmp(eid);if(!e)return;
+    if(type==='und'){
+      var d=e.debtors.find(function(x){return x.id===cid;});
+      if(d){g('cm-name').value=d.n;g('cm-phone').value=d.phone;g('cm-co').value=d.co||'';g('cm-debt').value=d.debt;g('cm-dst').value=d.st;g('cm-dfu').value=d.fu||'';}
+    } else {
+      var c=e.clients.find(function(x){return x.id===cid;});
+      if(c){g('cm-name').value=c.n;g('cm-phone').value=c.phone;g('cm-co').value=c.co||'';g('cm-sum').value=c.sum;g('cm-status').value=c.st;g('cm-source').value=c.src||'phone';g('cm-fu').value=c.fu||'';}
+    }
+  }
+  openOv('client');
+}
+
+function saveClient(){
+  var type=g('cm-type').value,cid=parseInt(g('cm-id').value)||0,eid=parseInt(g('cm-eid').value);
+  var name=g('cm-name').value.trim();
+  if(!name){toast('Ism kiriting!','err');return;}
+  var e=getEmp(eid);if(!e)return;
+  if(type==='und'){
+    var debt=parseInt(g('cm-debt').value)||0;
+    if(!debt){toast('Summa kiriting!','err');return;}
+    if(cid){
+      var d=e.debtors.find(function(x){return x.id===cid;});
+      if(d){d.n=name;d.phone=g('cm-phone').value.trim();d.co=g('cm-co').value.trim();d.debt=debt;d.st=g('cm-dst').value;d.fu=g('cm-dfu').value;}
+    } else {
+      e.debtors.push({id:Date.now(),n:name,phone:g('cm-phone').value.trim(),co:g('cm-co').value.trim(),debt:debt,paid:0,st:g('cm-dst').value,fu:g('cm-dfu').value,notes:[],sch:null});
+    }
+  } else {
+    var sum=parseInt(g('cm-sum').value)||0;
+    if(cid){
+      var c=e.clients.find(function(x){return x.id===cid;});
+      if(c){c.n=name;c.phone=g('cm-phone').value.trim();c.co=g('cm-co').value.trim();c.sum=sum;c.st=g('cm-status').value;c.src=g('cm-source').value;c.fu=g('cm-fu').value;}
+    } else {
+      e.clients.push({id:Date.now(),n:name,phone:g('cm-phone').value.trim(),co:g('cm-co').value.trim(),sum:sum,st:g('cm-status').value,src:g('cm-source').value,fu:g('cm-fu').value,notes:[]});
+    }
+  }
+  toast(name+' saqlandi!','ok');
+  if(!cid){
+    var _type2=type==='und'?'Qarzdor':'Yangi lead';
+    var _eu3=getEmp(eid);
+    tgAlert('➕',_type2+' qoshildi',(_eu3?_eu3.name+': ':'')+name+(type==='und'?' — '+fM(parseInt(g('cm-debt').value)||0):''));
+  }
+  closeOv('client');refresh();
+}
+
+// STATUS
+function openStatusModal(type,id,eid){
+  var cfg=type==='emp'?EMP_ST:type==='debt'?DEBT_ST:LEAD_ST;
+  var title=type==='emp'?'Holat':type==='debt'?'Qarzdorlik holati':'Savdo bosqichi';
+  g('st-title').textContent=title;
+  g('st-id').value=id;g('st-eid').value=eid;g('st-type').value=type;
+  g('st-opts').innerHTML=cfg.map(function(s){
+    return '<div style="display:flex;align-items:center;gap:12px;padding:13px;border-radius:12px;background:'+s.bg+';border:1px solid '+s.c+'22;cursor:pointer;transition:.15s" data-sv="'+s.v+'">'+
+      '<div style="width:10px;height:10px;border-radius:50%;background:'+s.c+'"></div>'+
+      '<div style="font-size:14px;font-weight:600">'+s.l+'</div>'+
+    '</div>';
+  }).join('');
+  openOv('status');
+}
+
+function saveStatus(val){
+  var type=g('st-type').value,id=parseInt(g('st-id').value),eid=parseInt(g('st-eid').value);
+  if(type==='emp'){
+    var e=getEmp(eid);if(e){e.status=val;toast(e.name+' holati: '+val,'ok');}
+    renderMDash();renderMXod();
+  } else if(type==='debt'){
+    var res=findDebtor(id);if(res){res.d.st=val;toast(res.d.n+' holati yangilandi!','ok');}
+    refresh();
+  } else {
+    var e=getEmp(eid);if(!e)return;
+    var c=e.clients.find(function(x){return x.id===id;});if(c){c.st=val;toast(c.n+' bosqichi yangilandi!','ok');}
+    refresh();
+  }
+  closeOv('status');
+}
+
+// NOTE
+function openNoteModal(id,eid){
+  var res=findDebtor(id);
+  var e=getEmp(eid);
+  var nm='?';
+  if(res)nm=res.d.n;
+  else if(e&&e.clients){var c=e.clients.find(function(x){return x.id===id;});if(c)nm=c.n;}
+  g('note-title').textContent=nm+' — Eslatma';
+  g('note-id').value=id;g('note-eid').value=eid;g('note-txt').value='';
+  openOv('note');
+}
+
+function saveNote(){
+  var txt=g('note-txt').value.trim();
+  if(!txt){toast('Matn kiriting!','err');return;}
+  var id=parseInt(g('note-id').value),eid=parseInt(g('note-eid').value);
+  var note=nowD()+': '+txt;
+  var res=findDebtor(id);
+  if(res){res.d.notes.unshift(note);}
+  else{var e=getEmp(eid);if(e&&e.clients){var c=e.clients.find(function(x){return x.id===id;});if(c)c.notes.unshift(note);}}
+  toast('Eslatma qo\'shildi!','ok');closeOv('note');refresh();
+}
+
+// EMP FORM
+function openEmpModal(eid){
+  var e=eid?getEmp(eid):null;
+  g('emp-title').textContent=eid?"Xodimni tahrirlash":"Xodim qo'shish";
+  g('em-id').value=eid||0;
+  g('em-name').value=e?e.name:'';g('em-pos').value=e?e.pos:'';g('em-dept').value=e?e.dept:'savdo';
+  g('em-phone').value=e?e.phone:'';g('em-pw').value='';g('em-base').value=e?e.base:3500000;
+  g('em-color').value=e?e.color:'#4f6ef7';
+  var dots=document.querySelectorAll('#em-colors .cdot');
+  for(var i=0;i<dots.length;i++)dots[i].classList.toggle('sel',dots[i].getAttribute('data-c')===(e?e.color:'#4f6ef7'));
+  openOv('emp');
+}
+
+function saveEmp(){
+  var name=g('em-name').value.trim();if(!name){toast('Ism kiriting!','err');return;}
+  var eid=parseInt(g('em-id').value)||0;
+  var dept=g('em-dept').value,base=parseInt(g('em-base').value)||3500000;
+  var color=g('em-color').value||'#4f6ef7';
+  var pos=g('em-pos').value.trim()||{savdo:'Sotuvchi',und:'Undiruvchi'}[dept]||dept;
+  var phone=g('em-phone').value.trim();
+  if(eid){
+    var e=getEmp(eid);
+    if(e){e.name=name;e.pos=pos;e.dept=dept;e.phone=phone;e.base=base;e.color=color;}
+    toast(name+' yangilandi!','ok');
+  } else {
+    var newId=Date.now();var uid='u'+newId;
+    var ini=name.split(' ').map(function(w){return w[0]||'';}).join('').toUpperCase().slice(0,2)||'??';
+    var newEmp={id:newId,uid:uid,name:name,pos:pos,dept:dept,color:color,ini:ini,status:'off',calls:0,kpi:0,warns:0,rating:3.5,base:base,exB:0,exF:0,streak:0,phone:phone,repSent:false};
+    if(dept==='und')newEmp.debtors=[];
+    else newEmp.clients=[];
+    EMPS.push(newEmp);
+    var pw=g('em-pw')?g('em-pw').value||'1234':'1234';
+    USERS[uid]={uid:uid,name:name,short:name.split(' ')[0],role:dept,pw:pw,color:color,ini:ini,eid:newId};
+    buildLogin();
+    toast(name+' qo\'shildi! Parol: '+pw,'ok');
+  }
+  closeOv('emp');renderMXod();renderMDash();
+}
+
+// SALARY
+function openSalModal(eid){
+  var e=getEmp(eid);if(!e)return;
+  g('sal-title').textContent=e.name+' — Maosh';
+  g('sal-eid').value=eid;g('sal-base').value=e.base;g('sal-bonus').value=e.exB||0;g('sal-fine').value=e.exF||0;g('sal-late').value=e.warns||0;
+  updateSalPreview();openOv('salary');
+}
+function updateSalPreview(){
+  var eid=parseInt(g('sal-eid').value);var e=getEmp(eid);if(!e)return;
+  var base=parseInt(g('sal-base').value)||e.base;
+  var exb=parseInt(g('sal-bonus').value)||0;
+  var exf=parseInt(g('sal-fine').value)||0;
+  var late=parseInt(g('sal-late').value)||0;
+  var s=base;if(e.kpi>=100){s+=CFG.kpiBonus;s+=Math.floor((e.kpi-100)/10)*100000;}
+  s-=late*CFG.lateFine;s+=exb-exf;s=Math.max(s,Math.floor(base*0.4));
+  g('sal-prev').textContent=fM(s);
+  g('sal-brkdown').textContent='Base: '+fM(base)+(e.kpi>=100?' + KPI: '+fK(CFG.kpiBonus)+'K':'')+
+    (exb?' + '+fK(exb)+'K':'')+
+    (exf?' − '+fK(exf)+'K':'')+
+    (late?' − kech: '+fK(late*CFG.lateFine)+'K':'');
+}
+function saveSal(){
+  var eid=parseInt(g('sal-eid').value);var e=getEmp(eid);if(!e)return;
+  e.base=parseInt(g('sal-base').value)||e.base;e.exB=parseInt(g('sal-bonus').value)||0;
+  e.exF=parseInt(g('sal-fine').value)||0;e.warns=parseInt(g('sal-late').value)||0;
+  toast(e.name+' maosh yangilandi!','ok');closeOv('salary');renderMXod();renderMDash();
+}
+
+// RATE
+var curStar=0;
+function openRateModal(eid){
+  var e=getEmp(eid);if(!e)return;
+  g('rate-title').textContent=e.name+' — Baholash';
+  g('rate-eid').value=eid;curStar=Math.round(e.rating);g('rate-note').value='';
+  updateStars();openOv('rate');
+}
+function updateStars(){
+  var lbls=['','Juda yomon','Qoniqarsiz',"O'rta",'Yaxshi',"A'lo!"];
+  var stars=document.querySelectorAll('#star-row span');
+  for(var i=0;i<stars.length;i++)stars[i].style.opacity=i<curStar?'1':'.25';
+  g('star-lbl').textContent=lbls[curStar]||'Yulduz tanlang';
+}
+function saveRate(){
+  if(!curStar){toast('Yulduz tanlang!','err');return;}
+  var eid=parseInt(g('rate-eid').value);var e=getEmp(eid);if(!e)return;
+  e.rating=curStar;toast(e.name+': '+curStar+' ⭐','ok');closeOv('rate');renderMXod();
+}
+
+// REFRESH
+function refresh(){
+  if(ePage==='crm')renderECRM();
+  else if(ePage==='home')renderEHome();
+  if(mPage==='crm')renderMCRM();
+  else if(mPage==='dash')renderMDash();
+  // Update sched view if open
+  if(g('sg-view')&&g('sg-view').style.display!=='none'&&sgCid){
+    var res=findDebtor(sgCid);if(res)renderSchedView(res.d);
+  }
+}
+
+// CLOCK
+function tick(){
+  var t=nowT();
+  var ec=g('e-clk'),mc=g('m-clk');
+  if(ec)ec.textContent=t;if(mc)mc.textContent=t;
+}
+tick();setInterval(tick,30000);
+
+// =====================================================
+// GLOBAL EVENTS
+// =====================================================
+
+// =====================================================
+// TELEGRAM
+// =====================================================
+function tgSend(msg){
+  if(!TG.on||!TG.token||!TG.chatId)return;
+  TG_LOG.unshift({msg:msg,time:nowT()});
+  if(TG_LOG.length>50)TG_LOG.pop();
+  var params='chat_id='+encodeURIComponent(TG.chatId)+'&text='+encodeURIComponent(msg);
+  var url='https://api.telegram.org/bot'+TG.token+'/sendMessage?'+params;
+  var img=new Image();
+  img.src=url;
+  var sc=document.createElement('script');
+  sc.src=url+'&callback=tgCb';
+  sc.onload=function(){if(sc.parentNode)sc.parentNode.removeChild(sc);};
+  sc.onerror=function(){if(sc.parentNode)sc.parentNode.removeChild(sc);};
+  document.head.appendChild(sc);
+}
+function tgCb(){}
+
+function tgAlert(icon,title,body){
+  var nl=String.fromCharCode(10);
+  tgSend(icon+' PuLse Pro'+nl+title+nl+body);
+}
+
+(function init(){
+  // Login
+  buildLogin();
+
+  // Dropdown items click
+  document.addEventListener('click',function(dev){
+    var dt=dev.target;
+    // Dropdown tashqarisini bosganda yopish
+    var dd=g('login-dropdown');
+    var lf=g('login-field');
+    if(dd&&ddOpen){
+      var inside=false;
+      var tmp=dt;
+      while(tmp){
+        if(tmp===dd||tmp===lf){inside=true;break;}
+        tmp=tmp.parentElement;
+      }
+      if(!inside)closeDropdown();
+    }
+    // Dropdown item tanlash
+    while(dt&&dt!==document){
+      if(dt.classList&&dt.classList.contains('dd-item')){
+        var uid2=dt.getAttribute('data-uid');
+        if(uid2){selectUser(uid2);return;}
+      }
+      dt=dt.parentElement;
+    }
+  });
+
+  // Qidiruv
+  var dds=g('dd-search');
+  if(dds)dds.oninput=function(){renderDDList(this.value);};
+  if(dds)dds.onclick=function(ev){ev.stopPropagation();};
+
+  var btnLogin=g('btn-login');
+  if(btnLogin)btnLogin.onclick=doLogin;
+
+  var passInp=g('pass-input');
+  if(passInp)passInp.onkeydown=function(ev){if(ev.key==='Enter')doLogin();};
+  if(passInp)passInp.oninput=function(){var er=g('login-err');if(er)er.style.display='none';};
+
+  var passShow=g('pass-show');
+  if(passShow)passShow.onclick=function(){
+    var pi=g('pass-input');if(!pi)return;
+    if(pi.type==='password'){pi.type='text';passShow.textContent='🙈';}
+    else{pi.type='password';passShow.textContent='👁';}
+  };
+  var _e_e_logout=g('e-logout');if(_e_e_logout)_e_e_logout.onclick=doLogout;
+  var _e_m_logout=g('m-logout');if(_e_m_logout)_e_m_logout.onclick=doLogout;
+
+  // Nav
+  var _e_e_bnav=g('e-bnav');if(_e_e_bnav)_e_e_bnav.onclick=function(ev){var t=ev.target;while(t&&t!==this){var p=t.getAttribute('data-ep');if(p){goEPage(p);return;}t=t.parentElement;}};
+  var _e_m_bnav=g('m-bnav');if(_e_m_bnav)_e_m_bnav.onclick=function(ev){var t=ev.target;while(t&&t!==this){var p=t.getAttribute('data-mp');if(p){goMPage(p);return;}t=t.parentElement;}};
+
+  // Modal cancels
+  var cc=[['cm-cancel','client'],['st-cancel','status'],['note-cancel','note'],['pay-cancel','pay'],
+          ['sg-close','sched'],['em-cancel','emp'],['sal-cancel','salary'],['rate-cancel','rate']];
+  for(var i=0;i<cc.length;i++){
+    (function(pair){var el=g(pair[0]);if(el)el.onclick=function(){closeOv(pair[1]);};})(cc[i]);
+  }
+  var _e_sg_back=g('sg-back');if(_e_sg_back)_e_sg_back.onclick=function(){g('sg-view').style.display='block';g('sg-form').style.display='none';var res=findDebtor(sgCid);if(res)renderSchedView(res.d);};
+  var _e_del_cancel=g('del-cancel');if(_e_del_cancel)_e_del_cancel.onclick=function(){closeOv('del');};
+
+  // Overlays backdrop
+  var ovs=document.querySelectorAll('.overlay');
+  for(var i=0;i<ovs.length;i++){
+    (function(ov){ov.onclick=function(ev){if(ev.target===ov){var id=ov.id.replace('ov-','');closeOv(id);}};})(ovs[i]);
+  }
+
+  // Saves
+  var _e_cm_save=g('cm-save');if(_e_cm_save)_e_cm_save.onclick=saveClient;
+  var _e_note_save=g('note-save');if(_e_note_save)_e_note_save.onclick=saveNote;
+  var _e_pay_save=g('pay-save');if(_e_pay_save)_e_pay_save.onclick=savePay;
+  var _e_sg_save=g('sg-save');if(_e_sg_save)_e_sg_save.onclick=saveSched;
+  var _e_sg_edit_btn=g('sg-edit-btn');if(_e_sg_edit_btn)_e_sg_edit_btn.onclick=openSchedForm;
+  var _e_em_save=g('em-save');if(_e_em_save)_e_em_save.onclick=saveEmp;
+  var _e_sal_save=g('sal-save');if(_e_sal_save)_e_sal_save.onclick=saveSal;
+  var _e_rate_save=g('rate-save');if(_e_rate_save)_e_rate_save.onclick=saveRate;
+
+  // Salary live preview
+  var sfs=['sal-base','sal-bonus','sal-fine','sal-late'];
+  for(var i=0;i<sfs.length;i++){var f=g(sfs[i]);if(f)f.oninput=updateSalPreview;}
+
+  // Sched preview
+  var sgfs=['sg-period','sg-count','sg-start'];
+  for(var i=0;i<sgfs.length;i++){
+    var f=g(sgfs[i]);
+    if(f){f.onchange=updateSchedPreview;f.oninput=updateSchedPreview;}
+  }
+
+  // Stars
+  var _e_star_row=g('star-row');if(_e_star_row)_e_star_row.onclick=function(ev){
+    var t=ev.target;while(t&&t!==this){var s=t.getAttribute('data-s');if(s){curStar=parseInt(s);updateStars();return;}t=t.parentElement;}
+  };
+
+  // Status opts
+  var _e_st_opts=g('st-opts');if(_e_st_opts)_e_st_opts.onclick=function(ev){
+    var t=ev.target;while(t&&t!==this){var sv=t.getAttribute('data-sv');if(sv){saveStatus(sv);return;}t=t.parentElement;}
+  };
+
+  // Color dots
+  var _e_em_colors=g('em-colors');if(_e_em_colors)_e_em_colors.onclick=function(ev){
+    var t=ev.target;while(t&&t!==this){
+      var c=t.getAttribute('data-c');
+      if(c){g('em-color').value=c;var ds=document.querySelectorAll('#em-colors .cdot');for(var i=0;i<ds.length;i++)ds[i].classList.toggle('sel',ds[i].getAttribute('data-c')===c);return;}
+      t=t.parentElement;
+    }
+  };
+
+  // Del confirm
+  // Oylik hisobot amallar
+  document.addEventListener('click',function(obe){
+    var ot=obe.target;
+    while(ot&&ot!==document){
+      var ob=ot.getAttribute('data-oy-bonus');
+      if(ob){
+        var eid2=parseInt(ob);var e2=getEmp(eid2);if(!e2)return;
+        var amt=window.prompt?window.prompt(e2.name+' ga bonus (som):'):null;
+        if(!amt)return;
+        var a=parseInt(amt)||0;if(!a)return;
+        e2.exB=(e2.exB||0)+a;
+        toast(e2.name+': +'+fM(a)+' bonus!','ok');
+        tgAlert('💰','Bonus',e2.name+' ga +'+fM(a)+' bonus berildi');
+        openOylikhisobot(eid2);
+        if(sbReady)sbSaveEmp(eid2);
+        return;
+      }
+      var of=ot.getAttribute('data-oy-fine');
+      if(of){
+        var eid3=parseInt(of);var e3=getEmp(eid3);if(!e3)return;
+        var amt2=window.prompt?window.prompt(e3.name+' ga jarima (som):'):null;
+        if(!amt2)return;
+        var a2=parseInt(amt2)||0;if(!a2)return;
+        e3.exF=(e3.exF||0)+a2;
+        toast(e3.name+': -'+fM(a2)+' jarima!','warn');
+        tgAlert('⚠️','Jarima',e3.name+' ga -'+fM(a2)+' jarima');
+        openOylikhisobot(eid3);
+        if(sbReady)sbSaveEmp(eid3);
+        return;
+      }
+      var ow=ot.getAttribute('data-oy-warn');
+      if(ow){
+        var eid4=parseInt(ow);var e4=getEmp(eid4);if(!e4)return;
+        e4.warns=(e4.warns||0)+1;
+        toast(e4.name+': kech kelish +1 ('+e4.warns+' marta)','warn');
+        tgAlert('🕐','Kech kelish',e4.name+' yana kech keldi ('+e4.warns+' marta). Jarima: '+fM(e4.warns*CFG.lateFine));
+        openOylikhisobot(eid4);
+        if(sbReady)sbSaveEmp(eid4);
+        return;
+      }
+      ot=ot.parentElement;
+    }
+  });
+
+var _e_del_ok=g('del-ok');if(_e_del_ok)_e_del_ok.onclick=function(){
+    var id=parseInt(g('del-id').value),tp=g('del-type').value;
+    if(tp==='emp'){
+      EMPS=EMPS.filter(function(e){return e.id!==id;});
+      var uid=Object.keys(USERS).find(function(k){return USERS[k].eid===id;});
+      if(uid)delete USERS[uid];
+      buildLogin();toast("Xodim o'chirildi!",'ok');renderMXod();renderMDash();
+    }
+    closeOv('del');
+  };
+
+  // Task form
+  var _e_task_save=g('task-save');if(_e_task_save)_e_task_save.onclick=function(){
+    var eid=parseInt(g('task-emp').value);
+    var txt=g('task-txt').value.trim();
+    if(!txt){toast('Vazifa matnini kiriting!','err');return;}
+    TASKS.push({id:nTask++,eid:eid,txt:txt,pri:g('task-pri').value,dl:g('task-dl').value||'Bugun',done:false});
+    toast('Vazifa berildi!','ok');closeOv('task');renderMTasks();
+  };
+  var _e_task_cancel=g('task-cancel');if(_e_task_cancel)_e_task_cancel.onclick=function(){closeOv('task');};
+
+  // Chat
+  var _e_conv_send=g('conv-send');if(_e_conv_send)_e_conv_send.onclick=sendConvMsg;
+  var _e_conv_inp=g('conv-inp');if(_e_conv_inp)_e_conv_inp.onkeydown=function(ev){if(ev.key==='Enter')sendConvMsg();};
+  var _e_conv_close=g('conv-close');if(_e_conv_close)_e_conv_close.onclick=function(){closeOv('chat');};
+
+  // GLOBAL CLICK HANDLER
+  // Call link bosilganda - 8 soniyadan keyin natija so'rash
+  document.addEventListener('click',function(callEv){
+    var ct = callEv.target;
+    while(ct && ct !== document){
+      var cid2 = ct.getAttribute('data-call-id');
+      if(cid2){
+        var ceid = ct.getAttribute('data-call-eid');
+        var cname = ct.getAttribute('data-call-name');
+        var cphone = ct.getAttribute('data-call-phone');
+        setTimeout(function(){
+          openCallResult(cname, cphone, parseInt(cid2), parseInt(ceid));
+        }, 7000); // 7 soniyadan keyin — telefon ko'tarilguncha
+        return;
+      }
+      ct = ct.parentElement;
+    }
+  });
+
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    while(t&&t!==document){
+      if(t.classList&&(t.classList.contains('sheet')||t.classList.contains('overlay')))break;
+
+      // Debtor card toggle
+      var tdc=t.getAttribute('data-tdc');
+      if(tdc){var id=parseInt(tdc);openCC=(openCC===id?null:id);if(ePage==='crm')renderECRM();if(mPage==='crm')renderMCRM();return;}
+
+      // Client card toggle
+      var tcc=t.getAttribute('data-tcc');
+      if(tcc){var id=parseInt(tcc);openCC=(openCC===id?null:id);if(ePage==='crm')renderECRM();if(mPage==='crm')renderMCRM();return;}
+
+      // Kanban card click
+      var ccid=t.getAttribute('data-ccid');
+      if(ccid){var id=parseInt(ccid);openCC=(openCC===id?null:id);if(ePage==='crm')renderECRM();if(mPage==='crm')renderMCRM();return;}
+
+      // Kanban add button
+      var kadd=t.getAttribute('data-kadd');
+      if(kadd){var keid=parseInt(t.getAttribute('data-kadd-eid'));openClientModal('savdo',0,keid);g('cm-status').value=kadd;return;}
+
+      // Debtor actions
+      var da=t.getAttribute('data-da');
+      var cid=parseInt(t.getAttribute('data-cid'));
+      var eid=parseInt(t.getAttribute('data-eid'));
+      if(da&&cid&&eid){
+        if(da==='status')openStatusModal('debt',cid,eid);
+        else if(da==='note')openNoteModal(cid,eid);
+        else if(da==='sched')openSched(cid,eid);
+        else if(da==='pay')openDirectPay(cid,eid);
+        else if(da==='edit')openClientModal('und',cid,eid);
+        return;
+      }
+
+      // Client actions
+      var ca=t.getAttribute('data-ca');
+      if(ca&&cid&&eid){
+        if(ca==='status')openStatusModal('lead',cid,eid);
+        else if(ca==='note')openNoteModal(cid,eid);
+        else if(ca==='edit')openClientModal('savdo',cid,eid);
+        return;
+      }
+
+      // Schedule pay
+      var spay=t.getAttribute('data-spay');
+      if(spay!==null){
+        var scid=parseInt(t.getAttribute('data-scid'));
+        var seid=parseInt(t.getAttribute('data-seid'));
+        openSchedPay(parseInt(spay),scid,seid);return;
+      }
+
+      // Filter pills (und)
+      var uf=t.getAttribute('data-uf');
+      if(uf){
+        eCRMFilter=uf;
+        var fps=document.querySelectorAll('[data-uf]');
+        for(var i=0;i<fps.length;i++)fps[i].classList.toggle('on',fps[i].getAttribute('data-uf')===uf);
+        renderECRM();return;
+      }
+
+      // Mgr actions
+      var ma=t.getAttribute('data-ma');
+      var meid=t.getAttribute('data-eid')?parseInt(t.getAttribute('data-eid')):null;
+      if(ma&&meid){
+        if(ma==='status'){var e=getEmp(meid);if(e)openStatusModal('emp',0,meid);}
+        else if(ma==='sal')openSalModal(meid);
+        else if(ma==='rate')openRateModal(meid);
+        else if(ma==='edit')openEmpModal(meid);
+        else if(ma==='del'){var e=getEmp(meid);g('del-text').textContent=(e?e.name:'Xodim')+" o'chirilsinmi?";g('del-id').value=meid;g('del-type').value='emp';openOv('del');}
+        else if(ma==='msg'){
+  if(SMS_CFG.login&&SMS_CFG.pass){mgrSendSMS(meid);}
+  else{var _ec=getEmp(meid);if(_ec){curUser=USERS.mgr;openChatConv(_ec.uid,'mgr');}}
+}
+else if(ma==='report'){openOylikhisobot(meid);}
+        return;
+      }
+
+      // Task toggle
+      var tid=t.getAttribute('data-tid');
+      if(tid){
+        var task=TASKS.find(function(x){return x.id===parseInt(tid);});
+        if(task){task.done=!task.done;toast(task.done?"Bajarildi!":'Qayta ochildi');
+          if(ePage==='tasks')renderETasks();if(ePage==='home')renderEHome();if(mPage==='tasks')renderMTasks();}
+        return;
+      }
+
+      // Chat open
+      var chto=t.getAttribute('data-chto');
+      var chrole=t.getAttribute('data-chrole');
+      if(chto&&chrole){openChatConv(chto,chrole);return;}
+
+      t=t.parentElement;
+    }
+  });
+
+  // Call result handlers
+  var cryes=g('cr-yes');
+  if(cryes)cryes.onclick=function(){
+    var mw=g('cr-mood-wrap');if(mw)mw.style.display='block';
+    cryes.style.boxShadow='0 0 0 3px var(--g1)';
+  };
+  var crno=g('cr-no');
+  if(crno)crno.onclick=function(){saveCallResult(false,'','');};
+  var crsk=g('cr-skip');
+  if(crsk)crsk.onclick=function(){closeOv('callresult');};
+  var crmbs=document.querySelectorAll('.cr-m');
+  for(var cmi=0;cmi<crmbs.length;cmi++){
+    (function(btn){
+      btn.onclick=function(){
+        var mood=btn.getAttribute('data-m');
+        var note=g('cr-note')?g('cr-note').value.trim():'';
+        saveCallResult(true,mood,note);
+      };
+    })(crmbs[cmi]);
+  }
+  var csave=g('call-save');if(csave)csave.onclick=saveCall;
+  var ccanc=g('call-cancel');if(ccanc)ccanc.onclick=function(){closeOv('call');};
+  var oyclose=g('oy-close');if(oyclose)oyclose.onclick=function(){closeOv('oy');};
+
+})();</script>
+</body>
+</html>
